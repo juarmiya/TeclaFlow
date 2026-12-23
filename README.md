@@ -45,7 +45,7 @@ Cuando tengas tus capturas, créalas en una carpeta `docs/capturas/` y descoment
 Si solo quieres usar la aplicación sin tocar código:
 
 1. Ve a la sección de [**Releases**](https://github.com/juarmiya/TeclaFlow/releases/latest) de este repositorio.
-2. Descarga el archivo **`MecanografiaFacil.exe`** de la última versión (`v1.0.0`).
+2. Descarga el archivo **`TeclaFlow.exe`** de la última versión (`v1.0.0`).
 3. Haz doble clic para abrirla. No requiere instalación.
 
 > **Nota sobre Windows Defender:** Al ser una aplicación independiente sin certificado comercial de pago, Windows puede mostrar un aviso de SmartScreen la primera vez. Pulsa en *«Más información»* → *«Ejecutar de todas formas»*.
