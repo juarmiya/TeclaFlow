@@ -1,0 +1,28 @@
+# Ejecutable compilado (se publica aparte en GitHub Releases)
+MecanografiaFacil.exe
+*.exe
+
+# Carpetas de compilación de PyInstaller
+build/
+dist/
+
+# Caché y archivos temporales de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Archivos de progreso o estadísticas personales locales
+progreso.json
+*.tmp
+stats.json
+
+# Archivos temporales del sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

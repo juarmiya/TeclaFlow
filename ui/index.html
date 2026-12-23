@@ -1,0 +1,2641 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mecanografía Fácil</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #070b17;
+      --bg-grad: radial-gradient(circle at 18% 0%, #1e1b4b 0%, #090d1a 52%, #040712 100%);
+      --surface: rgba(15, 23, 42, 0.72);
+      --surface-2: rgba(22, 33, 56, 0.85);
+      --border: rgba(99, 102, 241, 0.28);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --primary-grad: linear-gradient(135deg, #06b6d4, #6366f1);
+      --primary-fg: #ffffff;
+      --glow: rgba(56, 189, 248, 0.42);
+      --target-key-bg: #f8fafc;
+      --target-key-fg: #090d1a;
+      --target-key-glow: rgba(248, 250, 252, 0.55);
+      --key-shadow: #020617;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f43f5e;
+      --pinky: #f472b6;
+      --ring: #fbbf24;
+      --middle: #34d399;
+      --index: #38bdf8;
+      --thumb: #c084fc;
+    }
+    :root[data-theme="light"] {
+      --bg: #eef2ff;
+      --bg-grad: radial-gradient(circle at 18% 0%, #dbeafe 0%, #f1f5f9 55%, #e2e8f0 100%);
+      --surface: rgba(255, 255, 255, 0.85);
+      --surface-2: rgba(241, 245, 249, 0.92);
+      --border: rgba(99, 102, 241, 0.22);
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-grad: linear-gradient(135deg, #0284c7, #4f46e5);
+      --primary-fg: #ffffff;
+      --glow: rgba(2, 132, 199, 0.28);
+      --target-key-bg: #0f172a;
+      --target-key-fg: #ffffff;
+      --target-key-glow: rgba(15, 23, 42, 0.35);
+      --key-shadow: #cbd5e1;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #e11d48;
+      --pinky: #db2777;
+      --ring: #d97706;
+      --middle: #059669;
+      --index: #0284c7;
+      --thumb: #9333ea;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--primary); box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 22%, transparent); }
+    .btn-primary {
+      background: var(--primary-grad);
+      color: var(--primary-fg);
+      border-color: transparent;
+      box-shadow: 0 4px 16px var(--glow);
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 6px 22px var(--glow); }
+    .btn-lg { padding: 14px 28px; font-size: 16px; border-radius: 14px; }
+    .btn-danger { color: var(--error); border-color: var(--error); background: transparent; }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 22px 20px 28px;
+      flex: 1;
+    }
+
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 28px rgba(2, 6, 23, 0.28);
+    }
+
+    /* HOME VIEW */
+    .hero {
+      text-align: center;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .hero h1 { font-size: 26px; font-weight: 800; }
+    .hero p { color: var(--muted); font-size: 15px; max-width: 560px; line-height: 1.5; }
+
+    .progress-wrap {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      text-align: left;
+    }
+    .menu-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .menu-icon { font-size: 24px; margin-bottom: 8px; }
+    .menu-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .menu-desc { font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+    .technique-box {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    /* LESSONS VIEW */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .stage-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 18px 0 10px;
+    }
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .lesson-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .lesson-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .lesson-card.current { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .lesson-num { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .lesson-name { font-size: 14px; font-weight: 700; margin: 3px 0 8px; }
+    .lesson-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .stars { color: var(--warning); letter-spacing: 2px; font-size: 14px; }
+
+    /* PRACTICE VIEW */
+    .practice-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .live-pills { display: flex; gap: 10px; align-items: center; }
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .pill span { color: var(--muted); font-weight: 500; margin-right: 4px; }
+
+    .intro-tip {
+      background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+      border: 1px solid var(--primary);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .typing-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px;
+      margin-bottom: 14px;
+      position: relative;
+      cursor: text;
+    }
+    .typing-card.focused { border-color: var(--primary); }
+    .typing-progress {
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .typing-progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+    .typing-text {
+      font-family: "Cascadia Mono", "Consolas", "Courier New", monospace;
+      font-size: 26px;
+      line-height: 1.65;
+      letter-spacing: 0.04em;
+      min-height: 92px;
+      word-break: break-word;
+    }
+    .ch-ok { color: var(--success); }
+    .ch-err {
+      color: var(--error);
+      background: color-mix(in srgb, var(--error) 20%, transparent);
+      border-radius: 4px;
+    }
+    .ch-cur {
+      background: color-mix(in srgb, var(--primary) 28%, transparent);
+      border-bottom: 3px solid var(--primary);
+      border-radius: 4px;
+      color: var(--text);
+    }
+    .ch-pend { color: var(--muted); }
+    .ch-ghost {
+      background: rgba(192, 132, 252, 0.28);
+      border-bottom: 3px solid #c084fc;
+      border-radius: 4px;
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.45);
+    }
+
+    /* GHOST RACER & ELO */
+    .elo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(139, 92, 246, 0.24));
+      border: 1px solid rgba(139, 92, 246, 0.5);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .elo-pill:hover { transform: translateY(-1px); box-shadow: 0 0 14px rgba(139, 92, 246, 0.35); }
+    .elo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.14), rgba(139, 92, 246, 0.18));
+      border: 1px solid rgba(139, 92, 246, 0.45);
+    }
+    .rival-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .rival-chip {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .rival-chip:hover { border-color: var(--primary); }
+    .rival-chip.active {
+      background: var(--primary-grad);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px var(--glow);
+    }
+    .ghost-track-panel {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .track-lane {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .track-name { width: 105px; flex-shrink: 0; }
+    .track-rail {
+      flex: 1;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .track-fill-me {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #06b6d4, #38bdf8);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+    .track-fill-ghost {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #8b5cf6, #c084fc);
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.65);
+      border-radius: 999px;
+      opacity: 0.85;
+      transition: width 0.08s linear;
+    }
+    .elo-delta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .sr-input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 1px;
+      height: 1px;
+    }
+
+    /* NEXT KEY HUMAN PROMPT */
+    .next-prompt {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .key-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--target-key-bg);
+      color: var(--target-key-fg);
+      border: 1px solid var(--border);
+      font-family: "Cascadia Mono", "Consolas", monospace;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .finger-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* KEYBOARD + HANDS (Mechanical 3D Backlit Style B) */
+    .guide-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px 12px;
+      box-shadow: 0 10px 30px rgba(2, 6, 23, 0.35);
+    }
+    .kb-rows { display: flex; flex-direction: column; gap: 7px; }
+    .kb-row { display: flex; justify-content: center; gap: 6px; }
+    .key {
+      height: 41px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: "Cascadia Mono", "Consolas", monospace;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 3px 0 var(--key-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.08s ease, box-shadow 0.1s ease, background 0.1s ease, border-color 0.1s ease;
+    }
+    .key-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3.5px;
+      border-radius: 0 0 8px 8px;
+      opacity: 0.85;
+    }
+    .key-bump {
+      width: 12px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      margin-top: 3px;
+      opacity: 0.9;
+    }
+    .key.target {
+      background: var(--target-key-bg);
+      color: var(--target-key-fg);
+      border-color: var(--target-key-bg);
+      transform: translateY(-2px) scale(1.06);
+      box-shadow: 0 0 18px var(--target-key-glow), 0 3px 0 var(--key-shadow);
+      z-index: 2;
+    }
+    .key.target .key-bar {
+      height: 5px;
+      opacity: 1;
+    }
+    .key.flash-err {
+      background: var(--error);
+      color: #fff;
+      border-color: var(--error);
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.65), 0 1px 0 var(--key-shadow);
+      transform: translateY(2px) scale(0.97);
+    }
+
+    .hands-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 8px;
+    }
+    .svg-finger { transition: fill 0.12s ease, opacity 0.12s ease; }
+
+    /* RESULT OVERLAY CARD */
+    .result-card {
+      text-align: center;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .result-stars { font-size: 40px; color: var(--warning); letter-spacing: 8px; }
+    .result-stats { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 22px;
+      min-width: 130px;
+    }
+    .stat-val { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* FREE PRACTICE & STATS */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .custom-area {
+      width: 100%;
+      min-height: 80px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      margin-top: 10px;
+    }
+    .weak-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: "Cascadia Mono", monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* DASHBOARD PRO STATS */
+    .stats-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .coach-card {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 16%, var(--surface)), var(--surface));
+      border: 1px solid color-mix(in srgb, var(--primary) 55%, var(--border));
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .coach-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .coach-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .coach-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .coach-bullets li {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .meter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .meter-label { width: 122px; color: var(--muted); font-weight: 600; flex-shrink: 0; }
+    .meter-track {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .meter-val { width: 42px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .hm-key {
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: "Cascadia Mono", "Consolas", monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: default;
+      transition: transform 0.1s ease;
+    }
+    .hm-key:hover { transform: translateY(-2px) scale(1.06); z-index: 2; }
+    .hm-key-lbl { font-size: 13px; font-weight: 800; line-height: 1; }
+    .hm-key-pct { font-size: 10px; font-weight: 700; opacity: 0.9; line-height: 1; }
+
+    .confusion-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 7px;
+      font-size: 13px;
+    }
+    .mini-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 6px;
+      font-family: "Cascadia Mono", monospace;
+      font-weight: 800;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .history-table th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .history-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+      font-variant-numeric: tabular-nums;
+    }
+    .caps-warning {
+      background: color-mix(in srgb, var(--warning) 20%, var(--surface));
+      border: 1px solid var(--warning);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    @media (max-width: 760px) {
+      .stats-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .split-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand" id="btn-home-logo" title="Volver al inicio">
+      <div class="brand-logo">
+        <svg width="38" height="38" viewBox="0 0 128 128">
+          <defs>
+            <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0f172a"/>
+              <stop offset="100%" stop-color="#1e1b4b"/>
+            </linearGradient>
+            <linearGradient id="logoGlow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#06b6d4"/>
+              <stop offset="100%" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+          <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#logoBg)" stroke="url(#logoGlow)" stroke-width="5"/>
+          <rect x="24" y="28" width="68" height="68" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+          <text x="58" y="76" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="42" font-weight="800" fill="#f8fafc">Ñ</text>
+          <path d="M95 22 L78 58 L93 58 L84 96 L112 50 L96 50 Z" fill="url(#logoGlow)"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Mecanografía Pro</div>
+        <div class="brand-sub">Aprende a escribir sin mirar el teclado</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="elo-pill" id="btn-topbar-elo" title="Tu puntuación ELO — Clic para ir a Carrera Fantasma">♟️ 800 ELO</button>
+      <button class="btn" id="btn-sound">🔊 Sonido: Sí</button>
+      <button class="btn" id="btn-theme">🌙 Tema</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== 1. HOME VIEW ==================== -->
+    <section id="view-home">
+      <div class="card hero">
+        <h1 id="home-greeting">¡Listo para escribir sin mirar!</h1>
+        <p id="home-subtitle">Empieza paso a paso. Solo coloca tus dedos índices en los relieves de las teclas <strong>F</strong> y <strong>J</strong> y sigue la guía en pantalla.</p>
+
+        <div class="progress-wrap">
+          <div class="progress-fill" id="home-progress-fill" style="width: 0%"></div>
+        </div>
+        <div style="font-size: 13px; color: var(--muted);" id="home-progress-text">0 de 24 lecciones completadas</div>
+
+        <!-- Daily Goal + Streak Pill -->
+        <div id="daily-goal-bar" style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; padding:8px 16px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); font-size:13px; font-weight:600;">
+          <span id="home-streak-txt">🔥 Racha: 0 días</span>
+          <span style="color:var(--border);">|</span>
+          <span id="home-daily-txt">⏱️ Hoy: 0 / 10 min</span>
+          <div style="width:90px; height:8px; border-radius:999px; background:var(--bg); border:1px solid var(--border); overflow:hidden;">
+            <div id="home-daily-fill" style="height:100%; width:0%; background:var(--success); transition:width 0.3s ease;"></div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg" id="btn-start-next">▶ Empezar Lección 1</button>
+      </div>
+
+      <div class="home-grid">
+        <div class="menu-card" id="card-goto-lessons">
+          <div class="menu-icon">📚</div>
+          <div class="menu-title">Todas las lecciones</div>
+          <div class="menu-desc">Curso completo en 24 pasos: desde F y J hasta tildes, velocidad y nivel Pro.</div>
+        </div>
+        <div class="menu-card" id="card-goto-ghost">
+          <div class="menu-icon">🏎️</div>
+          <div class="menu-title">Carrera Fantasma · ELO</div>
+          <div class="menu-desc">Compite contra tu mejor tiempo fantasma o contra Bots para subir tu ELO tipo ajedrez.</div>
+        </div>
+        <div class="menu-card" id="card-goto-free">
+          <div class="menu-icon">⚡</div>
+          <div class="menu-title">Práctica libre</div>
+          <div class="menu-desc">Contrarreloj de 30s/60s, palabras en español, tus teclas difíciles o texto propio.</div>
+        </div>
+        <div class="menu-card" id="card-goto-stats">
+          <div class="menu-icon">📊</div>
+          <div class="menu-title">Mi progreso</div>
+          <div class="menu-desc">Coach automático, gráfica, mapa de calor, confusiones y evolución de tu ELO.</div>
+        </div>
+      </div>
+
+      <div class="card technique-box">
+        <div>
+          <div style="font-size: 14px; font-weight: 700;">¿Cuántos dedos por mano quieres usar?</div>
+          <div id="tech-desc" style="font-size: 13px; color: var(--muted); margin-top: 2px;">
+            Recomendado: usa los 4 dedos de cada mano + pulgares para el espacio.
+          </div>
+        </div>
+        <div class="seg-group">
+          <button class="seg-btn active" id="seg-4">4 dedos / mano (Estándar)</button>
+          <button class="seg-btn" id="seg-3">3 dedos / mano (Sin meñique)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. LESSONS VIEW ==================== -->
+    <section id="view-lessons" class="hidden">
+      <div class="section-head">
+        <div>
+          <h2 style="font-size: 20px; font-weight: 800;">Curso Paso a Paso</h2>
+          <p style="font-size: 13px; color: var(--muted);">Elige cualquier lección para empezar a practicar.</p>
+        </div>
+        <button class="btn" id="btn-lessons-back">← Inicio</button>
+      </div>
+      <div id="lessons-container"></div>
+    </section>
+
+    <!-- ==================== 2B. GHOST RACER & ELO VIEW ==================== -->
+    <section id="view-ghost" class="hidden">
+      <div class="section-head">
+        <div>
+          <h2 style="font-size: 20px; font-weight: 800;">🏎️ Carrera Fantasma &amp; Ranking ELO</h2>
+          <p style="font-size: 13px; color: var(--muted);">Compite contra tu propio fantasma o contra Bots para subir tu puntuación ELO.</p>
+        </div>
+        <button class="btn" id="btn-ghost-back">← Inicio</button>
+      </div>
+
+      <!-- ELO Card -->
+      <div class="card elo-banner">
+        <div>
+          <div style="font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase;">Tu Ranking Actual</div>
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-top: 4px;">
+            <span id="ghost-elo-val" style="font-size: 32px; font-weight: 900;">800 ELO</span>
+            <span id="ghost-elo-rank" style="font-size: 15px; font-weight: 700; color: var(--primary);">🥈 Aprendiz</span>
+          </div>
+          <div id="ghost-elo-sub" style="font-size: 12px; color: var(--muted); margin-top: 2px;">Mejor ELO histórico: 800 · Precisión mínima para ganar: 85%</div>
+        </div>
+        <div style="min-width: 200px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:5px;">
+            <span id="ghost-rank-cur">Aprendiz</span>
+            <span id="ghost-rank-next">Siguiente: 1000 ELO</span>
+          </div>
+          <div class="progress-wrap" style="max-width: 240px;">
+            <div class="progress-fill" id="ghost-elo-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rival Selector -->
+      <div style="font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 8px;">1. Elige tu rival:</div>
+      <div class="rival-chips" id="rival-chips">
+        <button class="rival-chip active" data-rival="pb">👻 Mi Fantasma (Récord)</button>
+        <button class="rival-chip" data-rival="bot20">🤖 Bot 20 PPM (850 ELO)</button>
+        <button class="rival-chip" data-rival="bot35">🤖 Bot 35 PPM (1150 ELO)</button>
+        <button class="rival-chip" data-rival="bot50">🤖 Bot 50 PPM (1450 ELO)</button>
+        <button class="rival-chip" data-rival="bot65">🤖 Bot 65 PPM (1800 ELO)</button>
+      </div>
+
+      <!-- Circuits Grid -->
+      <div style="font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 8px;">2. Elige un circuito para correr:</div>
+      <div id="circuits-grid" class="options-grid"></div>
+    </section>
+
+    <!-- ==================== 3. FREE PRACTICE VIEW ==================== -->
+    <section id="view-free" class="hidden">
+      <div class="section-head">
+        <div>
+          <h2 style="font-size: 20px; font-weight: 800;">Práctica Libre</h2>
+          <p style="font-size: 13px; color: var(--muted);">Elige un modo rápido para soltar los dedos.</p>
+        </div>
+        <button class="btn" id="btn-free-back">← Inicio</button>
+      </div>
+
+      <div class="options-grid">
+        <div class="menu-card" data-free="time30">
+          <div class="menu-icon">⏱️</div>
+          <div class="menu-title">Contrarreloj 30 segundos</div>
+          <div class="menu-desc">Palabras frecuentes en español. Ideal para medir tu velocidad rápida.</div>
+        </div>
+        <div class="menu-card" data-free="time60">
+          <div class="menu-icon">🔥</div>
+          <div class="menu-title">Contrarreloj 60 segundos</div>
+          <div class="menu-desc">Prueba completa de 1 minuto con palabras en español y tildes.</div>
+        </div>
+        <div class="menu-card" data-free="quotes">
+          <div class="menu-icon">📖</div>
+          <div class="menu-title">Frases reales en español</div>
+          <div class="menu-desc">Practica mayúsculas, tildes, comas y puntos en frases naturales.</div>
+        </div>
+        <div class="menu-card" data-free="weak">
+          <div class="menu-icon">🎯</div>
+          <div class="menu-title">Mis teclas difíciles</div>
+          <div class="menu-desc">Genera palabras centradas automáticamente en las teclas donde más fallas.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size: 14px; font-weight: 700;">O practica con tu propio texto</div>
+        <textarea id="custom-textarea" class="custom-area" placeholder="Pega o escribe aquí cualquier párrafo que quieras practicar..."></textarea>
+        <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+          <button class="btn btn-primary" id="btn-start-custom">▶ Practicar este texto</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. STATS VIEW (DASHBOARD PRO) ==================== -->
+    <section id="view-stats" class="hidden">
+      <div class="section-head">
+        <div>
+          <h2 style="font-size: 20px; font-weight: 800;">Mi Progreso · Dashboard Pro</h2>
+          <p style="font-size: 13px; color: var(--muted);">Análisis automático en tiempo real guardado en tu ordenador.</p>
+        </div>
+        <button class="btn" id="btn-stats-back">← Inicio</button>
+      </div>
+
+      <!-- Coach Automático -->
+      <div class="coach-card">
+        <div class="coach-top">
+          <div>
+            <div class="coach-badge">🧠 Coach Automático</div>
+            <h3 id="coach-headline" style="font-size: 17px; font-weight: 800;">Analizando tu progreso...</h3>
+          </div>
+          <button class="btn btn-primary" id="btn-practice-weak-from-stats">🎯 Entrenar mis teclas débiles</button>
+        </div>
+        <ul id="coach-bullets" class="coach-bullets"></ul>
+      </div>
+
+      <!-- 4 KPIs -->
+      <div class="stats-kpi-grid">
+        <div class="card" style="text-align: center; padding: 14px;">
+          <div class="stat-val" id="st-best-wpm">0</div>
+          <div class="stat-lbl">Mejor velocidad (PPM)</div>
+        </div>
+        <div class="card" style="text-align: center; padding: 14px;">
+          <div class="stat-val" id="st-avg-wpm">0</div>
+          <div class="stat-lbl">Velocidad media (PPM)</div>
+        </div>
+        <div class="card" style="text-align: center; padding: 14px;">
+          <div class="stat-val" id="st-avg-acc">100%</div>
+          <div class="stat-lbl">Precisión media</div>
+        </div>
+        <div class="card" style="text-align: center; padding: 14px;">
+          <div class="stat-val" id="st-sessions">0</div>
+          <div class="stat-lbl">Sesiones totales</div>
+        </div>
+      </div>
+
+      <!-- Gráfica de Evolución -->
+      <div class="card" style="margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+          <div>
+            <div style="font-size: 15px; font-weight: 700;">Evolución de velocidad y precisión</div>
+            <div style="font-size: 12px; color: var(--muted);">Últimas 25 sesiones · Pasa el ratón por los puntos para ver el detalle</div>
+          </div>
+          <div style="display: flex; gap: 14px; font-size: 12px; font-weight: 600;">
+            <span style="color: var(--primary);">● Velocidad (PPM)</span>
+            <span style="color: var(--success);">● Precisión (%)</span>
+          </div>
+        </div>
+        <svg id="evolution-chart" viewBox="0 0 760 190" style="width: 100%; height: auto; display: block;"></svg>
+      </div>
+
+      <!-- Teclado Mapa de Calor -->
+      <div class="card" style="margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+          <div>
+            <div style="font-size: 15px; font-weight: 700;">Mapa de calor del teclado</div>
+            <div style="font-size: 12px; color: var(--muted);">Verde ≥ 92% · Amarillo 82–91% · Rojo &lt; 82%</div>
+          </div>
+          <div id="hm-hover-readout" style="font-size: 12px; font-weight: 700; color: var(--primary); font-family: 'Cascadia Mono', monospace;">
+            Pasa el ratón por cualquier tecla
+          </div>
+        </div>
+        <div id="heatmap-kb" class="kb-rows"></div>
+      </div>
+
+      <!-- Comparativa Manos + Dedos -->
+      <div class="split-grid">
+        <div class="card">
+          <div style="font-size: 15px; font-weight: 700; margin-bottom: 4px;">Mano Izquierda vs. Mano Derecha</div>
+          <div style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">Precisión acumulada por cada mano</div>
+          <div id="hands-compare-bars"></div>
+          <div style="font-size: 14px; font-weight: 700; margin: 16px 0 10px;">Precisión por dedo</div>
+          <div id="fingers-compare-bars"></div>
+        </div>
+
+        <div class="card">
+          <div style="font-size: 15px; font-weight: 700; margin-bottom: 4px;">Detector de confusiones exactas</div>
+          <div style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">Qué tecla pulsas por error cuando fallas</div>
+          <div id="confusions-list"></div>
+        </div>
+      </div>
+
+      <!-- Historial Reciente -->
+      <div class="card" style="margin-bottom: 16px;">
+        <div style="font-size: 15px; font-weight: 700; margin-bottom: 10px;">Historial de últimas sesiones</div>
+        <div style="overflow-x: auto;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Fecha y hora</th>
+                <th>Ejercicio</th>
+                <th>Velocidad</th>
+                <th>Precisión</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div style="font-size: 13px; color: var(--muted);">¿Quieres empezar desde cero y borrar todo tu historial?</div>
+        <button class="btn btn-danger" id="btn-reset-all">Borrar progreso</button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. PRACTICE VIEW ==================== -->
+    <section id="view-practice" class="hidden">
+      <div class="practice-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button class="btn" id="btn-practice-back">← Volver</button>
+          <div>
+            <div id="prac-title" style="font-size: 15px; font-weight: 700;">Lección 1</div>
+            <div id="prac-sub" style="font-size: 12px; color: var(--muted);">Sin mirar el teclado</div>
+          </div>
+        </div>
+        <div class="live-pills">
+          <div class="pill"><span>PPM</span><strong id="live-wpm">0</strong></div>
+          <div class="pill"><span>Precisión</span><strong id="live-acc">100%</strong></div>
+          <div class="pill"><span id="live-time-lbl">Tiempo</span><strong id="live-time">0s</strong></div>
+          <button class="btn" id="btn-kb-vis" title="Cambiar visibilidad del teclado en pantalla">👁️ Teclado: Visible</button>
+          <button class="btn" id="btn-prac-restart" title="Reiniciar ejercicio">↻</button>
+        </div>
+      </div>
+
+      <!-- CapsLock Warning -->
+      <div id="caps-warning" class="caps-warning hidden">
+        ⚠️ Bloq Mayús está activado — desactívalo para que no te marque las minúsculas como error.
+      </div>
+
+      <!-- Guided Intro Banner (disappears once you start typing) -->
+      <div id="intro-tip" class="intro-tip">
+        <span id="intro-tip-text"></span>
+        <span style="font-size: 12px; color: var(--muted); white-space: nowrap;">Empieza a escribir para comenzar</span>
+      </div>
+
+      <!-- Ghost Race Live Track (only visible in Ghost Mode) -->
+      <div id="ghost-track-panel" class="ghost-track-panel hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
+          <span style="font-weight: 800; color: var(--primary);">🏎️ CARRERA EN DIRECTO</span>
+          <span id="ghost-delta-lbl" style="font-weight: 800; color: var(--muted);">Preparado en la línea de salida 🏁</span>
+        </div>
+        <div class="track-lane">
+          <span class="track-name" style="color: #38bdf8;">🏎️ TÚ</span>
+          <div class="track-rail"><div id="track-fill-me" class="track-fill-me"></div></div>
+          <span id="track-pct-me" style="width: 40px; text-align: right;">0%</span>
+        </div>
+        <div class="track-lane">
+          <span class="track-name" id="track-rival-name" style="color: #c084fc;">👻 FANTASMA</span>
+          <div class="track-rail"><div id="track-fill-ghost" class="track-fill-ghost"></div></div>
+          <span id="track-pct-ghost" style="width: 40px; text-align: right;">0%</span>
+        </div>
+      </div>
+
+      <!-- Active Typing Area -->
+      <div id="practice-active-area">
+        <div class="typing-card focused" id="typing-card">
+          <div class="typing-progress"><div class="typing-progress-bar" id="prac-bar"></div></div>
+          <input id="type-input" class="sr-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <div id="typing-text" class="typing-text"></div>
+        </div>
+
+        <!-- Super clear human hint -->
+        <div class="next-prompt" id="next-prompt">
+          <span>Pulsa</span>
+          <span class="key-badge" id="hint-key">F</span>
+          <span>con tu</span>
+          <span class="finger-badge" id="hint-finger" style="background: var(--index);">Índice izquierdo</span>
+          <span id="hint-extra" style="font-size: 13px; color: var(--muted);"></span>
+        </div>
+
+        <!-- Visual Keyboard + Hands -->
+        <div class="guide-card" id="guide-card">
+          <div id="kb-container" class="kb-rows"></div>
+          <div class="hands-wrap">
+            <svg viewBox="0 0 560 110" style="width: 100%; max-width: 480px; height: auto;">
+              <!-- Left Hand -->
+              <g transform="translate(20, 6)">
+                <rect x="42" y="48" width="128" height="46" rx="20" fill="var(--surface-2)" stroke="var(--border)" stroke-width="2" />
+                <rect id="f-lp" class="svg-finger" x="42" y="16" width="24" height="44" rx="12" fill="var(--surface-2)" stroke="var(--pinky)" stroke-width="2" />
+                <rect id="f-lr" class="svg-finger" x="72" y="6" width="26" height="54" rx="13" fill="var(--surface-2)" stroke="var(--ring)" stroke-width="2" />
+                <rect id="f-lm" class="svg-finger" x="104" y="0" width="26" height="60" rx="13" fill="var(--surface-2)" stroke="var(--middle)" stroke-width="2" />
+                <rect id="f-li" class="svg-finger" x="136" y="8" width="26" height="54" rx="13" fill="var(--surface-2)" stroke="var(--index)" stroke-width="2" />
+                <rect id="f-thl" class="svg-finger" x="168" y="54" width="42" height="22" rx="11" transform="rotate(20 168 54)" fill="var(--surface-2)" stroke="var(--thumb)" stroke-width="2" />
+                <text x="106" y="84" text-anchor="middle" font-size="12" fill="var(--muted)">Mano Izquierda</text>
+              </g>
+              <!-- Right Hand -->
+              <g transform="translate(320, 6)">
+                <rect x="48" y="48" width="128" height="46" rx="20" fill="var(--surface-2)" stroke="var(--border)" stroke-width="2" />
+                <rect id="f-thr" class="svg-finger" x="8" y="66" width="42" height="22" rx="11" transform="rotate(-20 8 66)" fill="var(--surface-2)" stroke="var(--thumb)" stroke-width="2" />
+                <rect id="f-ri" class="svg-finger" x="56" y="8" width="26" height="54" rx="13" fill="var(--surface-2)" stroke="var(--index)" stroke-width="2" />
+                <rect id="f-rm" class="svg-finger" x="88" y="0" width="26" height="60" rx="13" fill="var(--surface-2)" stroke="var(--middle)" stroke-width="2" />
+                <rect id="f-rr" class="svg-finger" x="120" y="6" width="26" height="54" rx="13" fill="var(--surface-2)" stroke="var(--ring)" stroke-width="2" />
+                <rect id="f-rp" class="svg-finger" x="152" y="16" width="24" height="44" rx="12" fill="var(--surface-2)" stroke="var(--pinky)" stroke-width="2" />
+                <text x="112" y="84" text-anchor="middle" font-size="12" fill="var(--muted)">Mano Derecha</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Card (shown when finished) -->
+      <div id="practice-result" class="card result-card hidden">
+        <div class="result-stars" id="res-stars">★★★</div>
+        <h2 id="res-title" style="font-size: 22px; font-weight: 800;">¡Excelente trabajo!</h2>
+        <div id="res-elo-box" class="elo-delta-badge hidden"></div>
+        <p id="res-msg" style="font-size: 14px; color: var(--muted); max-width: 480px;"></p>
+        <div class="result-stats">
+          <div class="stat-box"><div class="stat-val" id="res-wpm">0</div><div class="stat-lbl">Palabras / min</div></div>
+          <div class="stat-box"><div class="stat-val" id="res-acc">100%</div><div class="stat-lbl">Precisión</div></div>
+          <div class="stat-box"><div class="stat-val" id="res-err">0</div><div class="stat-lbl">Fallos</div></div>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 8px;">
+          <button class="btn" id="btn-res-repeat">↻ Repetir</button>
+          <button class="btn btn-primary btn-lg" id="btn-res-next">Siguiente lección →</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CURRICULUM (24 guided lessons: Beginner to Pro)
+    // =========================================================================
+    const STAGES = [
+      { id: 1, name: 'Etapa 1 · La Fila Guía (tu base sin mirar)' },
+      { id: 2, name: 'Etapa 2 · La Fila Superior' },
+      { id: 3, name: 'Etapa 3 · La Fila Inferior' },
+      { id: 4, name: 'Etapa 4 · Español Real (Tildes, Shift y Números)' },
+      { id: 5, name: 'Etapa 5 · Maestría y Velocidad Pro (50–60+ PPM)' }
+    ];
+
+    const LESSONS = [
+      { id: 'L1', stage: 1, name: 'Índices: F y J', goal: 15, tip: 'Busca los dos relieves pequeños en F y J con tus dedos índices. Pulsa despacio y sin mirar.', text: 'fff jjj fjf jfj ff jj fj jf fff jjj fjf jfj fjj jff fjfj jfjf' },
+      { id: 'L2', stage: 1, name: 'Corazón: D y K', goal: 18, tip: 'Ahora sumamos D (corazón izquierdo) y K (corazón derecho). Mantén los índices en F y J.', text: 'ddd kkk dkd kdk fdf jkj dfd kjk fdjk jkd dfkj kdfj fdkj jfkd' },
+      { id: 'L3', stage: 1, name: 'Anular: S y L', goal: 20, tip: 'Añadimos S y L con los dedos anulares. Solo usarás F, J, D, K, S y L.', text: 'sss lll sls lsl sds lkl fsl jkl dsl kls sldf jklf fls dks lsd fjk sll dss fsl jkl' },
+      { id: 'L4', stage: 1, name: 'Extremos: A y Ñ', goal: 20, tip: 'Completamos la fila guía con A y Ñ. Si usas 3 dedos/mano, usa el anular para alcanzarlas.', text: 'aaa ñññ aña ñaa asdf ñlkj fdsa jklñ aña daña saña laña fala jala sala lasa' },
+      { id: 'L5', stage: 1, name: 'Centro: G y H', goal: 22, tip: 'Estira el índice izquierdo hacia G y el índice derecho hacia H, y vuelve siempre a F y J.', text: 'fgf jhj fgf jhj gala haga saga hada faja gasa haga la gala hada faja la sala' },
+      { id: 'L6', stage: 1, name: 'Repaso Fila Guía', goal: 25, tip: 'Mezclamos toda la fila guía. Prioriza no equivocarte; la velocidad llega sola.', text: 'la sala salada daña las alas hada haga gala faja la lada saga jala la fada' },
+
+      { id: 'L7', stage: 2, name: 'Subir índices: R y U', goal: 25, tip: 'Sube el índice izquierdo a la R y el derecho a la U, regresando siempre a F y J.', text: 'frf juj fur jur ruda sura fuga jura dura lura grua salud sur fusa jufa dura ruda' },
+      { id: 'L8', stage: 2, name: 'Subir corazón: E e I', goal: 28, tip: 'Sube los dedos corazón a la E y a la I. Son dos de las vocales más usadas en español.', text: 'ded kik die lei sed red fiel idea aire serie sede risa fila isla jefe deje' },
+      { id: 'L9', stage: 2, name: 'Subir anular: W y O', goal: 28, tip: 'Sube los dedos anulares a la W y la O. Relaja los hombros y las muñecas.', text: 'sws lol oso solo loro foro olor lodo ojo rojo oso kiwi wolof flor sol ola oro' },
+      { id: 'L10', stage: 2, name: 'Extremos arriba: Q y P', goal: 30, tip: 'Alcanza Q y P arriba en los extremos. Mantén la mirada siempre en la pantalla.', text: 'aqa ñpñ que para pero paso peso piso parque peque queso papa pipa pelo ropa' },
+      { id: 'L11', stage: 2, name: 'Centro arriba: T y Y', goal: 30, tip: 'Estira tus índices en diagonal hacia T y Y. ¡Ya dominas dos filas completas!', text: 'ftf jyj tuyo suyo ayer hoy tarde trato tierra rey ley yate ruta fruta torre' },
+
+      { id: 'L12', stage: 3, name: 'Bajar: V, M, C y Coma', goal: 32, tip: 'Baja suavemente tus índices a V y M, y tus dedos corazón a C y la coma (,).', text: 'fvf jmj dcd k,k cama, vaca, mapa, cima, calma, comer, vivir, mover, calma' },
+      { id: 'L13', stage: 3, name: 'Bajar: X, Z, B, N y Punto', goal: 32, tip: 'Completamos todo el abecedario con X, Z, B, N y el punto (.).', text: 'sxs aza fbf jnj l.l bien. zona. taxi. nube. brazo. luz. paz. voz. buen viaje.' },
+
+      { id: 'L14', stage: 4, name: 'Tildes y letra Ñ', goal: 34, tip: 'Para escribir una vocal con tilde (á, é, í, ó, ú), pulsa primero la tecla ´ y luego la vocal.', text: 'mañana será un día fácil, rápido y útil. el niño soñó con música española y café.' },
+      { id: 'L15', stage: 4, name: 'Mayúsculas con Shift', goal: 35, tip: 'Usa el Shift de la mano contraria a la letra mayúscula que vas a pulsar.', text: 'Madrid, Valencia, Sevilla y Bilbao. Ana y Luis practican Español cada Mañana.' },
+      { id: 'L16', stage: 4, name: 'Números y Puntuación', goal: 38, tip: 'Combina letras, tildes, números y puntuación con calma y precisión.', text: 'En 2026 escribo 40 palabras por minuto: ¡qué gran avance! (100% sin mirar el teclado).' },
+
+      // Etapa 5: Maestría y Velocidad Pro
+      { id: 'L17', stage: 5, name: 'Grupos rápidos: BR, PR, TR, CR', goal: 40, tip: 'Entrena combinaciones muy frecuentes de mano izquierda. Mantén un ritmo constante sin acelerar de golpe.', text: 'brazo pronto trabajo crear primera tres problema escribir práctica propio centro ritmo tren breve' },
+      { id: 'L18', stage: 5, name: 'Sílabas frecuentes del español', goal: 42, tip: 'Piensa en cada sílaba (que, qui, ción, mente) como un solo movimiento fluido de los dedos.', text: 'porque quiero quien pequeño acción atención solución fácilmente rápidamente mente siguiente canción' },
+      { id: 'L19', stage: 5, name: 'Alternancia rápida de manos', goal: 45, tip: 'Estas palabras alternan mano izquierda y derecha: perfectas para desbloquear tu máxima velocidad.', text: 'mano palo isla forma mundo alma lado ritmo pausa señal papel final normal canal laboral visual' },
+      { id: 'L20', stage: 5, name: 'Refuerzo: Meñique y Anular', goal: 42, tip: 'Fortalece los dedos exteriores (A, Q, Z, S, W, X, P, Ñ, L, O) para que nunca te frenen al escribir.', text: 'zapato plaza pozo paso peso piso queso pequeño español otoño plazo azul sopa lazo sueño paso' },
+      { id: 'L21', stage: 5, name: 'Puntuación fluida (¿? ¡! : ;)', goal: 42, tip: 'Usa el Shift contrario y mantén la fluidez al abrir y cerrar signos de interrogación y exclamación.', text: '¿Cómo vas hoy? ¡Mucho mejor! Paso a paso: calma, ritmo y precisión; así se escribe sin mirar.' },
+      { id: 'L22', stage: 5, name: 'Números, fechas y datos reales', goal: 40, tip: 'Sube a la fila de números solo con el dedo necesario y vuelve enseguida a F y J.', text: 'El lunes 14/05/2026 a las 09:30 cerramos 25 pedidos: 98% entregados, 150 euros y 40 minutos.' },
+      { id: 'L23', stage: 5, name: 'Resistencia y flujo continuo', goal: 48, tip: 'Párrafo largo real: busca un ritmo parejo como un metrónomo, sin frenar entre palabra y palabra.', text: 'Cuando tus dedos memorizan cada posición del teclado, escribir deja de ser un esfuerzo consciente y tus ideas fluyen directamente hacia la pantalla con total naturalidad y precisión.' },
+      { id: 'L24', stage: 5, name: 'Examen Pro (Maestría Total)', goal: 55, tip: '¡Prueba definitiva de nivel Pro! Demuestra precisión, tildes, signos, números y velocidad sostenida.', text: '¡Enhorabuena! Hoy dominas las 24 lecciones del teclado español: escribes sin mirar, con tildes, eñes, signos (¿y números como 100% o 2026?) a ritmo profesional.' }
+    ];
+
+    const WORDS_ES = [
+      'que','de','no','la','el','es','en','por','una','con','para','bien','pero','todo','vamos','ahora','algo',
+      'casa','tiempo','vida','mano','lugar','mundo','gente','forma','trabajo','camino','noche','agua','aire',
+      'tierra','libro','mesa','silla','puerta','calle','ciudad','siempre','nunca','antes','donde','porque',
+      'hacer','poder','decir','saber','querer','llegar','pasar','hablar','seguir','pensar','volver','nuevo',
+      'bueno','grande','largo','libre','español','mañana','niño','sueño','año','diseño','rápido','fácil',
+      'música','práctica','café','árbol','corazón','razón','día','alegría','también','después','aquí','más',
+      'problema','solución','atención','trabajo','escribir','teclado','pantalla','velocidad','precisión','ritmo',
+      'fácilmente','rápidamente','pequeño','siguiente','primera','centro','propio','sistema','proyecto','momento',
+      'historia','ejemplo','palabra','número','cambio','persona','equipo','proceso','resultado','memoria','fuerza'
+    ];
+
+    const QUOTES_ES = [
+      'La práctica constante vence al talento cuando el talento no practica.',
+      'Escribir sin mirar el teclado libera tu mente para pensar solo en tus ideas.',
+      'No busques velocidad el primer día; busca ritmo, calma y buena precisión.',
+      'Quince minutos diarios de mecanografía valen más que tres horas un solo domingo.',
+      'Cada tecla que aciertas sin bajar la vista construye memoria muscular para siempre.',
+      'La velocidad real nace de un ritmo constante y relajado, nunca de golpear las teclas con prisa.',
+      'Quien domina la precisión primero acaba escribiendo el doble de rápido y con la mitad de esfuerzo.',
+      'Pequeños avances cada día producen resultados extraordinarios en cuestión de pocas semanas.'
+    ];
+
+    // =========================================================================
+    // 2. SPANISH ISO KEYBOARD & FINGER MAP
+    // =========================================================================
+    const KB_ROWS = [
+      [
+        {k:'º',w:1},{k:'1',w:1},{k:'2',w:1},{k:'3',w:1},{k:'4',w:1},{k:'5',w:1},{k:'6',w:1},{k:'7',w:1},{k:'8',w:1},{k:'9',w:1},{k:'0',w:1},{k:"'",w:1},{k:'¡',w:1},{k:'Backspace',l:'⌫',w:1.8}
+      ],
+      [
+        {k:'Tab',l:'Tab',w:1.4},{k:'q',w:1},{k:'w',w:1},{k:'e',w:1},{k:'r',w:1},{k:'t',w:1},{k:'y',w:1},{k:'u',w:1},{k:'i',w:1},{k:'o',w:1},{k:'p',w:1},{k:'`',l:'^`',w:1},{k:'+',w:1},{k:'Enter',l:'↵',w:1.4}
+      ],
+      [
+        {k:'Caps',l:'Bloq',w:1.7},{k:'a',w:1},{k:'s',w:1},{k:'d',w:1},{k:'f',w:1,bump:true},{k:'g',w:1},{k:'h',w:1},{k:'j',w:1,bump:true},{k:'k',w:1},{k:'l',w:1},{k:'ñ',w:1},{k:'´',l:'´¨',w:1},{k:'ç',w:1}
+      ],
+      [
+        {k:'ShiftL',l:'Shift',w:1.3},{k:'<',w:1},{k:'z',w:1},{k:'x',w:1},{k:'c',w:1},{k:'v',w:1},{k:'b',w:1},{k:'n',w:1},{k:'m',w:1},{k:',',w:1},{k:'.',w:1},{k:'-',w:1},{k:'ShiftR',l:'Shift',w:2.3}
+      ],
+      [{k:' ',l:'ESPACIO',w:6.5}]
+    ];
+
+    const F4 = {
+      'º':'lp','1':'lp','q':'lp','a':'lp','z':'lp','<':'lp','Tab':'lp','Caps':'lp','ShiftL':'lp',
+      '2':'lr','w':'lr','s':'lr','x':'lr',
+      '3':'lm','e':'lm','d':'lm','c':'lm',
+      '4':'li','5':'li','r':'li','t':'li','f':'li','g':'li','v':'li','b':'li',
+      '6':'ri','7':'ri','y':'ri','u':'ri','h':'ri','j':'ri','n':'ri','m':'ri',
+      '8':'rm','i':'rm','k':'rm',',':'rm',
+      '9':'rr','o':'rr','l':'rr','.':'rr',
+      '0':'rp',"'":'rp','¡':'rp','p':'rp','`':'rp','+':'rp','ñ':'rp','´':'rp','ç':'rp','-':'rp','Backspace':'rp','Enter':'rp','ShiftR':'rp',
+      ' ':'th'
+    };
+    const F3 = { ...F4, '1':'lr','q':'lr','a':'lr','z':'lr','<':'lr','0':'rr','p':'rr','ñ':'rr','-':'rr','´':'rr' };
+
+    const FMETA = {
+      lp: { name: 'Meñique izquierdo', color: 'var(--pinky)', svg: ['f-lp'] },
+      lr: { name: 'Anular izquierdo', color: 'var(--ring)', svg: ['f-lr'] },
+      lm: { name: 'Corazón izquierdo', color: 'var(--middle)', svg: ['f-lm'] },
+      li: { name: 'Índice izquierdo', color: 'var(--index)', svg: ['f-li'] },
+      ri: { name: 'Índice derecho', color: 'var(--index)', svg: ['f-ri'] },
+      rm: { name: 'Corazón derecho', color: 'var(--middle)', svg: ['f-rm'] },
+      rr: { name: 'Anular derecho', color: 'var(--ring)', svg: ['f-rr'] },
+      rp: { name: 'Meñique derecho', color: 'var(--pinky)', svg: ['f-rp'] },
+      th: { name: 'Pulgar (Espacio)', color: 'var(--thumb)', svg: ['f-thl','f-thr'] }
+    };
+
+    const SHIFT_MAP = { '!':'1','"':'2','·':'3','$':'4','%':'5','&':'6','/':'7','(':'8',')':'9','=':'0','?':"'",'¿':'¡',';':',',':':'.','_':'-','>':'<' };
+    const ACCENT_BASE = { 'á':'a','é':'e','í':'i','ó':'o','ú':'u','ü':'u','Á':'A','É':'E','Í':'I','Ó':'O','Ú':'U','Ü':'U' };
+
+    // =========================================================================
+    // 3. STATE & PERSISTENCE (PyWebView Python API + localStorage fallback)
+    // =========================================================================
+    const DEFAULT_STATE = () => ({
+      fingers: 4,
+      sound: true,
+      theme: 'dark',
+      kbMode: 'show', // 'show' | 'onError' | 'hide'
+      elo: 800,
+      bestElo: 800,
+      daily: { date: null, seconds: 0 },
+      streak: { count: 0, lastDate: null },
+      ghosts: {}, // { C1: { timeMs, wpm, acc, timestamps: [...] } }
+      completed: {}, // { L1: { stars, bestWpm, bestAcc } }
+      sessions: [],
+      keyStats: {},
+      keyConfusions: {} // { expectedKey: { wrongKey: count } }
+    });
+
+    const CIRCUITS = [
+      { id: 'C1', name: 'Circuito 1 · Sprint Corto', diff: 'Rápido', text: 'el ritmo constante vence siempre a la prisa cuando escribes sin mirar el teclado' },
+      { id: 'C2', name: 'Circuito 2 · Fluidez Urbana', diff: 'Medio', text: 'cada mañana practico diez minutos con calma para que mis dedos encuentren todas las letras de forma natural y precisa' },
+      { id: 'C3', name: 'Circuito 3 · Tildes y Ñ', diff: 'Español', text: 'mañana el niño español soñó con una canción rápida, fácil y mágica mientras tomaba un café junto al árbol del jardín' },
+      { id: 'C4', name: 'Circuito 4 · Resistencia', diff: 'Largo', text: 'escribir sin mirar el teclado libera tu mente para pensar únicamente en tus ideas; al principio cuesta desaprender los viejos hábitos pero en pocas semanas tus manos vuelan solas sobre cada fila' },
+      { id: 'C5', name: 'Circuito 5 · Gran Premio Pro', diff: 'Pro', text: 'En 2026 superamos el reto: ¡60 palabras por minuto con 98% de precisión! ¿Cómo? Constancia, ritmo parejo (sin mirar abajo) y buena técnica en las 3 filas.' }
+    ];
+
+    const RIVAL_BOTS = {
+      bot20: { name: '🤖 Bot 20 PPM', wpm: 20, elo: 850 },
+      bot35: { name: '🤖 Bot 35 PPM', wpm: 35, elo: 1150 },
+      bot50: { name: '🤖 Bot 50 PPM', wpm: 50, elo: 1450 },
+      bot65: { name: '🤖 Bot 65 PPM', wpm: 65, elo: 1800 }
+    };
+
+    function getEloRank(elo) {
+      if (elo < 800) return { title: '🥉 Principiante', min: 400, next: 800 };
+      if (elo < 1000) return { title: '🥈 Aprendiz', min: 800, next: 1000 };
+      if (elo < 1200) return { title: '🥇 Intermedio', min: 1000, next: 1200 };
+      if (elo < 1400) return { title: '💎 Avanzado', min: 1200, next: 1400 };
+      if (elo < 1600) return { title: '⚡ Experto', min: 1400, next: 1600 };
+      if (elo < 1800) return { title: '🔥 Maestro', min: 1600, next: 1800 };
+      return { title: '👑 Gran Maestro', min: 1800, next: 2200 };
+    }
+
+    function updateEloUI() {
+      const elo = Math.round(state.elo || 800);
+      const rank = getEloRank(elo);
+      document.getElementById('btn-topbar-elo').textContent = `♟️ ${elo} ELO · ${rank.title.split(' ').slice(1).join(' ')}`;
+    }
+
+    let state = DEFAULT_STATE();
+
+    async function loadAppState() {
+      let loaded = null;
+      try {
+        if (window.pywebview && window.pywebview.api) {
+          loaded = await window.pywebview.api.load_progress();
+        }
+      } catch (e) {}
+      if (!loaded) {
+        try {
+          const raw = localStorage.getItem('mecanografia_facil_v1');
+          if (raw) loaded = JSON.parse(raw);
+        } catch (e) {}
+      }
+      if (loaded) state = { ...DEFAULT_STATE(), ...loaded };
+      applyThemeAndSound();
+      renderHome();
+    }
+
+    function saveAppState() {
+      try { localStorage.setItem('mecanografia_facil_v1', JSON.stringify(state)); } catch (e) {}
+      try {
+        if (window.pywebview && window.pywebview.api) {
+          window.pywebview.api.save_progress(state);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. AUDIO
+    // =========================================================================
+    let audioCtx = null;
+    function beep(isErr) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        const t = audioCtx.currentTime;
+        o.type = isErr ? 'sawtooth' : 'sine';
+        o.frequency.setValueAtTime(isErr ? 150 : 540, t);
+        o.frequency.exponentialRampToValueAtTime(isErr ? 90 : 250, t + (isErr ? 0.08 : 0.025));
+        g.gain.setValueAtTime(isErr ? 0.07 : 0.035, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + (isErr ? 0.09 : 0.03));
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + (isErr ? 0.09 : 0.03));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION
+    // =========================================================================
+    const VIEWS = ['home', 'lessons', 'ghost', 'free', 'stats', 'practice'];
+    let lastViewBeforePractice = 'home';
+
+    function showView(name) {
+      stopTimer();
+      VIEWS.forEach(v => document.getElementById('view-' + v).classList.toggle('hidden', v !== name));
+      updateEloUI();
+      if (name === 'home') renderHome();
+      if (name === 'lessons') renderLessons();
+      if (name === 'ghost') renderGhostHub();
+      if (name === 'stats') renderStats();
+    }
+
+    function applyThemeAndSound() {
+      document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+      document.getElementById('btn-theme').textContent = state.theme === 'light' ? '☀️ Claro' : '🌙 Oscuro';
+      document.getElementById('btn-sound').textContent = state.sound ? '🔊 Sonido: Sí' : '🔇 Sonido: No';
+      document.getElementById('seg-4').classList.toggle('active', state.fingers === 4);
+      document.getElementById('seg-3').classList.toggle('active', state.fingers === 3);
+      document.getElementById('tech-desc').textContent = state.fingers === 4
+        ? 'Recomendado: usa los 4 dedos de cada mano + pulgares para el espacio.'
+        : 'Modo cómodo: usa índice, corazón y anular para las letras (sin forzar el meñique).';
+    }
+
+    function getNextLessonIndex() {
+      for (let i = 0; i < LESSONS.length; i++) {
+        if (!state.completed[LESSONS[i].id]) return i;
+      }
+      return LESSONS.length - 1;
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function recordDailyAndStreak(durationSec) {
+      const today = getTodayStr();
+      if (!state.daily) state.daily = { date: today, seconds: 0 };
+      if (state.daily.date !== today) {
+        state.daily = { date: today, seconds: 0 };
+      }
+      state.daily.seconds += Math.max(1, Math.round(durationSec || 0));
+
+      if (!state.streak) state.streak = { count: 0, lastDate: null };
+      if (state.streak.lastDate !== today) {
+        const y = new Date(Date.now() - 86400000);
+        const yStr = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+        state.streak.count = state.streak.lastDate === yStr ? (state.streak.count + 1) : 1;
+        state.streak.lastDate = today;
+      }
+    }
+
+    function renderHome() {
+      updateEloUI();
+      const doneCount = Object.keys(state.completed).length;
+      const pct = Math.round((doneCount / LESSONS.length) * 100);
+      document.getElementById('home-progress-fill').style.width = pct + '%';
+      document.getElementById('home-progress-text').textContent = `${doneCount} de ${LESSONS.length} lecciones completadas (${pct}%)`;
+
+      // Daily 10-min goal + streak
+      const today = getTodayStr();
+      const todaySec = (state.daily && state.daily.date === today) ? (state.daily.seconds || 0) : 0;
+      const todayMin = Math.floor(todaySec / 60);
+      const dailyPct = Math.min(100, Math.round((todaySec / 600) * 100));
+      const streakCount = (state.streak && state.streak.count) ? state.streak.count : 0;
+      document.getElementById('home-streak-txt').textContent = `🔥 Racha: ${streakCount} ${streakCount === 1 ? 'día' : 'días'}`;
+      document.getElementById('home-daily-txt').textContent = todaySec >= 600
+        ? `✅ ¡Meta diaria cumplida! (${todayMin} min)`
+        : `⏱️ Hoy: ${todayMin} / 10 min`;
+      document.getElementById('home-daily-fill').style.width = dailyPct + '%';
+
+      const nextIdx = getNextLessonIndex();
+      const nextLesson = LESSONS[nextIdx];
+      document.getElementById('btn-start-next').textContent = doneCount === 0
+        ? `▶ Empezar: ${nextLesson.name}`
+        : (doneCount === LESSONS.length ? '▶ Repasar prueba final' : `▶ Continuar: Lección ${nextIdx + 1} (${nextLesson.name})`);
+      document.getElementById('home-greeting').textContent = doneCount === 0
+        ? '¡Listo para escribir sin mirar!'
+        : `¡Llevas ${doneCount} lecciones superadas!`;
+    }
+
+    function renderLessons() {
+      const container = document.getElementById('lessons-container');
+      container.innerHTML = '';
+      const nextIdx = getNextLessonIndex();
+
+      STAGES.forEach(st => {
+        const h = document.createElement('div');
+        h.className = 'stage-title';
+        h.textContent = st.name;
+        container.appendChild(h);
+
+        const grid = document.createElement('div');
+        grid.className = 'lessons-grid';
+
+        LESSONS.forEach((l, idx) => {
+          if (l.stage !== st.id) return;
+          const info = state.completed[l.id];
+          const stars = info ? '★'.repeat(info.stars) + '☆'.repeat(3 - info.stars) : '☆☆☆';
+          const card = document.createElement('div');
+          card.className = 'lesson-card' + (idx === nextIdx ? ' current' : '');
+          card.innerHTML = `
+            <div class="lesson-num">Lección ${idx + 1}</div>
+            <div class="lesson-name">${l.name}</div>
+            <div class="lesson-meta">
+              <span class="stars" style="color:${info ? 'var(--warning)' : 'var(--border)'}">${stars}</span>
+              <span>${info ? info.bestWpm + ' PPM' : 'Meta ' + l.goal + ' PPM'}</span>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            lastViewBeforePractice = 'lessons';
+            startCourseLesson(idx);
+          });
+          grid.appendChild(card);
+        });
+        container.appendChild(grid);
+      });
+    }
+
+    function getWeakKeys(limit = 6) {
+      return Object.entries(state.keyStats)
+        .filter(([k, s]) => k.length === 1 && k !== ' ' && (s.hits + s.errors) >= 3)
+        .map(([k, s]) => {
+          const errRate = s.errors / (s.hits + s.errors);
+          const avgMs = (s.timedHits && s.timedHits > 0) ? Math.round(s.totalMs / s.timedHits) : null;
+          // Combine error rate + hesitation latency (>350ms adds weakness priority)
+          const latencyPenalty = avgMs && avgMs > 350 ? Math.min(0.28, (avgMs - 350) / 2200) : 0;
+          return {
+            k,
+            errRate,
+            avgMs,
+            score: errRate + latencyPenalty,
+            acc: Math.round((s.hits / (s.hits + s.errors)) * 100),
+            errors: s.errors
+          };
+        })
+        .sort((a, b) => b.score - a.score || b.errors - a.errors)
+        .slice(0, limit);
+    }
+
+    function renderStats() {
+      const sessions = state.sessions || [];
+      const bestWpm = sessions.reduce((m, s) => Math.max(m, s.wpm || 0), 0);
+      const avgWpm = sessions.length ? Math.round(sessions.reduce((a, s) => a + (s.wpm || 0), 0) / sessions.length) : 0;
+      const avgAcc = sessions.length ? Math.round(sessions.reduce((a, s) => a + (s.acc || 0), 0) / sessions.length) : 100;
+
+      document.getElementById('st-best-wpm').textContent = bestWpm;
+      document.getElementById('st-avg-wpm').textContent = avgWpm;
+      document.getElementById('st-avg-acc').textContent = avgAcc + '%';
+      document.getElementById('st-sessions').textContent = sessions.length;
+
+      // 1. Hand & Finger accuracy calculations
+      const fmap = state.fingers === 3 ? F3 : F4;
+      const leftFingers = ['lp','lr','lm','li'];
+      const rightFingers = ['ri','rm','rr','rp'];
+      const fingerTotals = {};
+      [...leftFingers, ...rightFingers].forEach(f => fingerTotals[f] = { hits: 0, errors: 0 });
+      let leftH = 0, leftE = 0, rightH = 0, rightE = 0;
+
+      Object.entries(state.keyStats || {}).forEach(([k, st]) => {
+        if (k.length !== 1 || k === ' ') return;
+        const fid = fmap[k];
+        if (!fid || !fingerTotals[fid]) return;
+        fingerTotals[fid].hits += st.hits || 0;
+        fingerTotals[fid].errors += st.errors || 0;
+        if (leftFingers.includes(fid)) { leftH += st.hits || 0; leftE += st.errors || 0; }
+        if (rightFingers.includes(fid)) { rightH += st.hits || 0; rightE += st.errors || 0; }
+      });
+
+      const leftAcc = (leftH + leftE) > 0 ? Math.round((leftH / (leftH + leftE)) * 100) : null;
+      const rightAcc = (rightH + rightE) > 0 ? Math.round((rightH / (rightH + rightE)) * 100) : null;
+
+      // Render Hands Compare
+      const handsEl = document.getElementById('hands-compare-bars');
+      handsEl.innerHTML = [
+        { lbl: 'Mano Izquierda', acc: leftAcc, color: 'var(--primary)' },
+        { lbl: 'Mano Derecha', acc: rightAcc, color: 'var(--success)' }
+      ].map(h => `
+        <div class="meter-row">
+          <span class="meter-label">${h.lbl}</span>
+          <div class="meter-track"><div class="meter-fill" style="width:${h.acc ?? 0}%; background:${h.acc === null ? 'var(--border)' : (h.acc >= 90 ? 'var(--success)' : h.acc >= 80 ? 'var(--warning)' : 'var(--error)')}"></div></div>
+          <span class="meter-val">${h.acc === null ? '—' : h.acc + '%'}</span>
+        </div>
+      `).join('');
+
+      // Render Fingers Compare
+      const fingersEl = document.getElementById('fingers-compare-bars');
+      const fingerOrder = ['lp','lr','lm','li','ri','rm','rr','rp'];
+      fingersEl.innerHTML = fingerOrder.map(fid => {
+        const t = fingerTotals[fid];
+        const tot = t.hits + t.errors;
+        const acc = tot > 0 ? Math.round((t.hits / tot) * 100) : null;
+        const meta = FMETA[fid];
+        return `
+          <div class="meter-row">
+            <span class="meter-label">${meta.name.replace('izquierdo','izq.').replace('derecho','der.')}</span>
+            <div class="meter-track"><div class="meter-fill" style="width:${acc ?? 0}%; background:${meta.color}"></div></div>
+            <span class="meter-val">${acc === null ? '—' : acc + '%'}</span>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Coach Automático Verdict (Refined: hands, weakest finger, weakest row, latency, top confusion, trend)
+      const weak = getWeakKeys(5);
+      const doneLessons = Object.keys(state.completed || {}).length;
+      const coachHead = document.getElementById('coach-headline');
+      const coachBullets = document.getElementById('coach-bullets');
+
+      if (sessions.length === 0) {
+        coachHead.textContent = 'Completa tu primera lección para activar el diagnóstico';
+        coachBullets.innerHTML = '<li><span>👉</span><span>En cuanto termines 1 o 2 ejercicios, analizaré tus manos, dedos, filas, latencia y teclas débiles automáticamente.</span></li>';
+      } else {
+        const bullets = [];
+        const eloVal = Math.round(state.elo || 800);
+        coachHead.textContent = doneLessons > 0
+          ? `${doneLessons}/${LESSONS.length} lecciones · ${avgAcc}% precisión media · ${eloVal} ELO (${getEloRank(eloVal).title})`
+          : `${sessions.length} sesiones · ${avgAcc}% precisión media · ${eloVal} ELO`;
+
+        // Hand balance (only when both hands have >= 15 samples)
+        if ((leftH + leftE) >= 15 && (rightH + rightE) >= 15) {
+          const diff = Math.abs(leftAcc - rightAcc);
+          if (diff >= 5) {
+            const stronger = leftAcc > rightAcc ? 'mano izquierda' : 'mano derecha';
+            const weaker = leftAcc > rightAcc ? 'mano derecha' : 'mano izquierda';
+            const sVal = Math.max(leftAcc, rightAcc), wVal = Math.min(leftAcc, rightAcc);
+            bullets.push(`<li><span>✋</span><span>Tu <strong>${stronger}</strong> va más fina (<strong>${sVal}%</strong>) que tu <strong>${weaker}</strong> (<strong>${wVal}%</strong>). Mantén la ${weaker} anclada en F/J al cambiar de fila.</span></li>`);
+          } else {
+            bullets.push(`<li><span>⚖️</span><span>Ambas manos están muy equilibradas (Izquierda <strong>${leftAcc}%</strong> · Derecha <strong>${rightAcc}%</strong>).</span></li>`);
+          }
+        }
+
+        // Weakest specific finger (with >= 10 samples and acc < 93%)
+        const fingerList = fingerOrder
+          .map(fid => {
+            const t = fingerTotals[fid];
+            const tot = t.hits + t.errors;
+            return { fid, tot, acc: tot > 0 ? Math.round((t.hits / tot) * 100) : 100 };
+          })
+          .filter(x => x.tot >= 10 && x.acc < 93)
+          .sort((a, b) => a.acc - b.acc);
+        if (fingerList.length > 0) {
+          const wf = fingerList[0];
+          const fname = FMETA[wf.fid].name;
+          const fTip = (wf.fid === 'lp' || wf.fid === 'rp')
+            ? 'acompaña suavemente con toda la mano al subir para no forzarlo.'
+            : (wf.fid === 'li' || wf.fid === 'ri')
+            ? 'vuelve siempre al relieve de F/J tras estirar hacia el centro.'
+            : 'baja un punto el ritmo en sus teclas hasta automatizar el recorrido.';
+          bullets.push(`<li><span>👆</span><span>Dedo a reforzar: <strong>${fname}</strong> (<strong>${wf.acc}%</strong>) — ${fTip}</span></li>`);
+        }
+
+        // Weakest row (top vs home vs bottom, >= 15 samples)
+        const rowDefs = [
+          { name: 'Fila superior (Q–P)', keys: 'qwertyuiop' },
+          { name: 'Fila guía (A–Ñ)', keys: 'asdfghjklñ' },
+          { name: 'Fila inferior (Z–M)', keys: 'zxcvbnm,.-' }
+        ];
+        const rowStats = rowDefs.map(r => {
+          let h = 0, e = 0;
+          for (const ch of r.keys) {
+            const st = (state.keyStats || {})[ch];
+            if (st) { h += st.hits || 0; e += st.errors || 0; }
+          }
+          return { name: r.name, tot: h + e, acc: (h + e) > 0 ? Math.round((h / (h + e)) * 100) : 100 };
+        }).filter(r => r.tot >= 15).sort((a, b) => a.acc - b.acc);
+        if (rowStats.length >= 2 && rowStats[rowStats.length - 1].acc - rowStats[0].acc >= 5) {
+          bullets.push(`<li><span>⌨️</span><span>Tu altura con más margen de mejora es la <strong>${rowStats[0].name}</strong> (<strong>${rowStats[0].acc}%</strong> frente a ${rowStats[rowStats.length - 1].acc}% en ${rowStats[rowStats.length - 1].name}).</span></li>`);
+        }
+
+        // Weakest keys
+        if (weak.length > 0) {
+          const top3 = weak.slice(0, 3).map(w => `<strong>${w.k.toUpperCase()}</strong> (${w.acc}%)`).join(', ');
+          bullets.push(`<li><span>🎯</span><span>Teclas prioritarias ahora: ${top3}. Usa el botón azul para hacer una ronda enfocada en ellas.</span></li>`);
+        }
+
+        // Top confusion pattern (>= 2 occurrences)
+        const topConfEntries = [];
+        Object.entries(state.keyConfusions || {}).forEach(([expK, wMap]) => {
+          Object.entries(wMap).forEach(([wK, cnt]) => {
+            if (cnt >= 2) topConfEntries.push({ expK, wK, cnt });
+          });
+        });
+        topConfEntries.sort((a, b) => b.cnt - a.cnt);
+        if (topConfEntries.length > 0) {
+          const tc = topConfEntries[0];
+          const expL = tc.expK === ' ' ? 'ESPACIO' : tc.expK.toUpperCase();
+          const wL = tc.wK === ' ' ? 'ESPACIO' : tc.wK.toUpperCase();
+          bullets.push(`<li><span>🔀</span><span>Confusión #1 detectada: cuando toca <strong>${expL}</strong> sueles pulsar <strong>${wL}</strong> (${tc.cnt} veces). Corrige ese movimiento despacio.</span></li>`);
+        }
+
+        // Latency hesitation keys
+        const slowKeys = Object.entries(state.keyStats || {})
+          .filter(([k, s]) => k.length === 1 && k !== ' ' && s.timedHits >= 3)
+          .map(([k, s]) => ({ k, avgMs: Math.round(s.totalMs / s.timedHits) }))
+          .filter(x => x.avgMs >= 420)
+          .sort((a, b) => b.avgMs - a.avgMs)
+          .slice(0, 3);
+        if (slowKeys.length > 0) {
+          const slowTxt = slowKeys.map(x => `<strong>${x.k.toUpperCase()}</strong> (${x.avgMs}ms)`).join(', ');
+          bullets.push(`<li><span>⏱️</span><span>Teclas donde más dudas (latencia): ${slowTxt}. Entrenarlas disparará tu velocidad real.</span></li>`);
+        }
+
+        // Recent trend
+        if (sessions.length >= 6) {
+          const recent5 = sessions.slice(-5);
+          const prev5 = sessions.slice(-10, -5);
+          const rAcc = Math.round(recent5.reduce((a, s) => a + (s.acc || 0), 0) / recent5.length);
+          const rWpm = Math.round(recent5.reduce((a, s) => a + (s.wpm || 0), 0) / recent5.length);
+          const pWpm = prev5.length ? Math.round(prev5.reduce((a, s) => a + (s.wpm || 0), 0) / prev5.length) : rWpm;
+          const trend = rWpm > pWpm
+            ? `subiendo +${rWpm - pWpm} PPM respecto a tus sesiones anteriores`
+            : (rAcc >= 92 ? 'consolidando muy buena precisión' : 'bajando un poco el ritmo para asegurar aciertos');
+          bullets.push(`<li><span>📈</span><span>Últimas 5 sesiones: <strong>${rWpm} PPM</strong> y <strong>${rAcc}% de precisión</strong> (${trend}).</span></li>`);
+        }
+        coachBullets.innerHTML = bullets.join('');
+      }
+
+      // 3. Evolution SVG Chart (last 25 sessions)
+      const svg = document.getElementById('evolution-chart');
+      const recent = sessions.slice(-25);
+      if (recent.length === 0) {
+        svg.innerHTML = `<text x="380" y="100" text-anchor="middle" font-size="14" fill="var(--muted)">Aún no hay sesiones registradas.</text>`;
+      } else {
+        const padL = 44, padR = 44, padT = 18, padB = 26;
+        const W = 760 - padL - padR;
+        const H = 190 - padT - padB;
+        const maxWpm = Math.max(30, ...recent.map(s => s.wpm || 0)) + 5;
+
+        let grid = '';
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + H - (H * i / 4);
+          const wVal = Math.round((maxWpm * i) / 4);
+          const aVal = Math.round((100 * i) / 4);
+          grid += `<line x1="${padL}" y1="${y}" x2="${padL + W}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" opacity="0.6" />`;
+          grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${wVal}</text>`;
+          grid += `<text x="${padL + W + 8}" y="${y + 4}" text-anchor="start" font-size="11" fill="var(--muted)">${aVal}%</text>`;
+        }
+
+        const ptsWpm = recent.map((s, idx) => {
+          const x = recent.length === 1 ? padL + W / 2 : padL + (W * idx / (recent.length - 1));
+          const y = padT + H - (H * ((s.wpm || 0) / maxWpm));
+          return { x, y, s };
+        });
+        const ptsAcc = recent.map((s, idx) => {
+          const x = recent.length === 1 ? padL + W / 2 : padL + (W * idx / (recent.length - 1));
+          const y = padT + H - (H * ((s.acc || 0) / 100));
+          return { x, y, s };
+        });
+
+        const pathWpm = ptsWpm.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        const areaWpm = `${pathWpm} L ${ptsWpm[ptsWpm.length - 1].x.toFixed(1)} ${(padT + H).toFixed(1)} L ${ptsWpm[0].x.toFixed(1)} ${(padT + H).toFixed(1)} Z`;
+        const pathAcc = ptsAcc.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+
+        const dotsWpm = ptsWpm.map(p =>
+          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--primary)" stroke="var(--surface)" stroke-width="1.5"><title>${p.s.label || 'Sesión'}: ${p.s.wpm} PPM · ${p.s.acc}% precisión</title></circle>`
+        ).join('');
+        const dotsAcc = ptsAcc.map(p =>
+          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="var(--success)" stroke="var(--surface)" stroke-width="1"><title>Precisión: ${p.s.acc}% (${p.s.wpm} PPM)</title></circle>`
+        ).join('');
+
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="wpmGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          ${grid}
+          <path d="${areaWpm}" fill="url(#wpmGrad)" />
+          <path d="${pathAcc}" fill="none" stroke="var(--success)" stroke-width="2" stroke-dasharray="4 3" opacity="0.85" />
+          <path d="${pathWpm}" fill="none" stroke="var(--primary)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+          ${dotsAcc}
+          ${dotsWpm}
+        `;
+      }
+
+      // 4. Keyboard Heatmap
+      const hmEl = document.getElementById('heatmap-kb');
+      const hmReadout = document.getElementById('hm-hover-readout');
+      hmEl.innerHTML = '';
+      const confs = state.keyConfusions || {};
+
+      KB_ROWS.slice(0, 4).forEach(row => {
+        const rDiv = document.createElement('div');
+        rDiv.className = 'kb-row';
+        row.forEach(item => {
+          const st = (state.keyStats || {})[item.k];
+          const tot = st ? (st.hits + st.errors) : 0;
+          const acc = tot > 0 ? Math.round((st.hits / tot) * 100) : null;
+
+          let bg = 'var(--surface-2)', bd = 'var(--border)';
+          if (acc !== null) {
+            if (acc >= 92) { bg = 'color-mix(in srgb, var(--success) 26%, var(--surface-2))'; bd = 'var(--success)'; }
+            else if (acc >= 82) { bg = 'color-mix(in srgb, var(--warning) 28%, var(--surface-2))'; bd = 'var(--warning)'; }
+            else { bg = 'color-mix(in srgb, var(--error) 34%, var(--surface-2))'; bd = 'var(--error)'; }
+          }
+
+          const d = document.createElement('div');
+          d.className = 'hm-key';
+          d.style.flex = `${item.w} 1 0px`;
+          d.style.maxWidth = `${item.w * 54}px`;
+          d.style.background = bg;
+          d.style.borderColor = bd;
+          const lbl = item.l || (item.k.length === 1 ? item.k.toUpperCase() : item.k);
+          d.innerHTML = `<span class="hm-key-lbl">${lbl}</span>${acc !== null ? `<span class="hm-key-pct">${acc}%</span>` : ''}`;
+
+          d.addEventListener('mouseenter', () => {
+            if (tot === 0) {
+              hmReadout.textContent = `Tecla ${lbl}: sin datos todavía`;
+            } else {
+              let extra = '';
+              const cMap = confs[item.k];
+              if (cMap) {
+                const top = Object.entries(cMap).sort((a,b)=>b[1]-a[1])[0];
+                if (top) extra = ` · suele confundirse con [${top[0] === ' ' ? 'ESPACIO' : top[0].toUpperCase()}]`;
+              }
+              const avgMsTxt = (st.timedHits && st.timedHits > 0) ? ` · ${Math.round(st.totalMs / st.timedHits)}ms media` : '';
+              hmReadout.textContent = `Tecla ${lbl}: ${acc}% (${st.hits} ok, ${st.errors} fallos${avgMsTxt}${extra})`;
+            }
+          });
+          rDiv.appendChild(d);
+        });
+        hmEl.appendChild(rDiv);
+      });
+
+      // 5. Confusions List
+      const confEl = document.getElementById('confusions-list');
+      const confItems = [];
+      Object.entries(confs).forEach(([expectedK, wrongMap]) => {
+        const totalWrong = Object.values(wrongMap).reduce((a, b) => a + b, 0);
+        const topWrong = Object.entries(wrongMap).sort((a, b) => b[1] - a[1])[0];
+        if (topWrong && totalWrong >= 1) {
+          confItems.push({
+            expected: expectedK,
+            wrong: topWrong[0],
+            count: topWrong[1],
+            pct: Math.round((topWrong[1] / totalWrong) * 100)
+          });
+        }
+      });
+      confItems.sort((a, b) => b.count - a.count);
+
+      if (confItems.length === 0) {
+        confEl.innerHTML = '<div style="font-size:13px; color:var(--muted); line-height:1.5;">A partir de tu próxima sesión empezaré a registrar qué tecla pulsas por error en cada fallo para mostrarte tus confusiones exactas (por ejemplo: <em>cuando toca T pulsas R</em>).</div>';
+      } else {
+        confEl.innerHTML = confItems.slice(0, 7).map(c => `
+          <div class="confusion-row">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="color:var(--muted);">Toca</span>
+              <span class="mini-key" style="border-color:var(--primary); color:var(--primary);">${c.expected === ' ' ? 'ESP' : c.expected.toUpperCase()}</span>
+              <span style="color:var(--muted);">→ pulsas</span>
+              <span class="mini-key" style="border-color:var(--error); color:var(--error);">${c.wrong === ' ' ? 'ESP' : c.wrong.toUpperCase()}</span>
+            </div>
+            <span style="font-weight:700; color:var(--muted); font-size:12px;">${c.count} veces (${c.pct}%)</span>
+          </div>
+        `).join('');
+      }
+
+      // 6. Recent Sessions History
+      const tbody = document.getElementById('history-tbody');
+      const last12 = [...sessions].reverse().slice(0, 12);
+      if (last12.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted); text-align:center; padding:14px;">Sin sesiones registradas aún.</td></tr>';
+      } else {
+        tbody.innerHTML = last12.map(s => {
+          const dt = new Date(s.date);
+          const dateStr = isNaN(dt) ? '—' : dt.toLocaleString('es-ES', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+          const modeLabel = s.label || (s.mode === 'course' ? 'Curso guiado' : s.mode === 'ghost' ? 'Carrera Fantasma' : s.mode === 'weak' ? 'Teclas difíciles' : s.mode === 'time30' ? 'Contrarreloj 30s' : s.mode === 'time60' ? 'Contrarreloj 60s' : 'Práctica libre');
+          const accColor = s.acc >= 92 ? 'var(--success)' : s.acc >= 85 ? 'var(--warning)' : 'var(--error)';
+          return `
+            <tr>
+              <td style="color:var(--muted);">${dateStr}</td>
+              <td style="font-weight:600;">${modeLabel}</td>
+              <td style="font-weight:700;">${s.wpm} PPM</td>
+              <td style="font-weight:700; color:${accColor};">${s.acc}%</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 5B. GHOST RACER HUB
+    // =========================================================================
+    let selectedRival = 'pb';
+    let currentCircuitId = 'C1';
+    let ghostTimestamps = null; // array of ms per char index
+    let ghostRivalInfo = null;  // { name, elo, isBot, wpm }
+    let ghostPosIdx = 0;
+    let currentRunTimestamps = [];
+    let ghostAnimId = null;
+
+    function renderGhostHub() {
+      const elo = Math.round(state.elo || 800);
+      const bestElo = Math.round(state.bestElo || elo);
+      const rank = getEloRank(elo);
+      const pct = Math.max(0, Math.min(100, Math.round(((elo - rank.min) / (rank.next - rank.min)) * 100)));
+
+      document.getElementById('ghost-elo-val').textContent = `${elo} ELO`;
+      document.getElementById('ghost-elo-rank').textContent = rank.title;
+      document.getElementById('ghost-elo-sub').textContent = `Mejor ELO histórico: ${bestElo} · Precisión mínima para puntuar victoria: 85%`;
+      document.getElementById('ghost-rank-cur').textContent = rank.title;
+      document.getElementById('ghost-rank-next').textContent = `Siguiente rango: ${rank.next} ELO`;
+      document.getElementById('ghost-elo-bar').style.width = pct + '%';
+
+      document.querySelectorAll('.rival-chip').forEach(b => {
+        b.classList.toggle('active', b.dataset.rival === selectedRival);
+      });
+
+      const grid = document.getElementById('circuits-grid');
+      grid.innerHTML = '';
+      CIRCUITS.forEach(c => {
+        const pb = (state.ghosts || {})[c.id];
+        const card = document.createElement('div');
+        card.className = 'menu-card';
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:12px; font-weight:700; color:var(--primary);">${c.diff}</span>
+            <span style="font-size:12px; color:var(--muted);">${c.text.length} letras</span>
+          </div>
+          <div class="menu-title">${c.name}</div>
+          <div class="menu-desc" style="margin-bottom:10px;">
+            ${pb ? `🏆 Récord: <strong style="color:var(--success)">${(pb.timeMs / 1000).toFixed(1)}s (${pb.wpm} PPM · ${pb.acc}%)</strong>` : 'Sin récord fantasma aún — ¡marca tu primer tiempo!'}
+          </div>
+          <div style="font-size:12px; font-weight:700; color:var(--primary);">▶ Correr contra ${selectedRival === 'pb' ? (pb ? '👻 Tu Fantasma' : '⏱️ Contrarreloj (crear fantasma)') : RIVAL_BOTS[selectedRival].name}</div>
+        `;
+        card.addEventListener('click', () => {
+          lastViewBeforePractice = 'ghost';
+          startGhostRace(c.id);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function startGhostRace(circuitId) {
+      pracMode = 'ghost';
+      currentCircuitId = circuitId;
+      const c = CIRCUITS.find(x => x.id === circuitId) || CIRCUITS[0];
+      const pb = (state.ghosts || {})[c.id];
+
+      ghostPosIdx = 0;
+      currentRunTimestamps = [];
+
+      if (selectedRival === 'pb' && pb && Array.isArray(pb.timestamps) && pb.timestamps.length > 0) {
+        ghostTimestamps = pb.timestamps;
+        ghostRivalInfo = { name: `👻 Tu Fantasma (${pb.wpm} PPM)`, elo: Math.round(state.elo || 800), isBot: false, wpm: pb.wpm, timeMs: pb.timeMs };
+      } else if (selectedRival !== 'pb' && RIVAL_BOTS[selectedRival]) {
+        const bot = RIVAL_BOTS[selectedRival];
+        const msPerChar = 60000 / (bot.wpm * 5);
+        ghostTimestamps = Array.from({ length: c.text.length }, (_, i) => Math.round((i + 1) * msPerChar));
+        ghostRivalInfo = { name: bot.name, elo: bot.elo, isBot: true, wpm: bot.wpm, timeMs: ghostTimestamps[ghostTimestamps.length - 1] };
+      } else {
+        // First time setting a PB ghost!
+        ghostTimestamps = null;
+        ghostRivalInfo = { name: '👻 Creando tu primer fantasma', elo: Math.round(state.elo || 800), isBot: false, wpm: 0, timeMs: null };
+      }
+
+      launchPractice({
+        title: c.name,
+        sub: `Rival: ${ghostRivalInfo.name}`,
+        tip: ghostTimestamps
+          ? `¡En cuanto pulses la primera letra arranca ${ghostRivalInfo.name}! Sigue tu cursor cian y adelanta al fantasma violeta.`
+          : 'Aún no tienes fantasma en este circuito. Completa esta carrera y tu tiempo quedará grabado como tu primer Fantasma.',
+        text: c.text,
+        limitSec: null
+      });
+
+      document.getElementById('ghost-track-panel').classList.remove('hidden');
+      document.getElementById('track-rival-name').textContent = ghostRivalInfo.isBot ? ghostRivalInfo.name.split(' ').slice(0,2).join(' ') : '👻 FANTASMA';
+      document.getElementById('track-fill-me').style.width = '0%';
+      document.getElementById('track-fill-ghost').style.width = '0%';
+      document.getElementById('track-pct-me').textContent = '0%';
+      document.getElementById('track-pct-ghost').textContent = '0%';
+      document.getElementById('ghost-delta-lbl').textContent = 'Pulsa la primera tecla para salir 🏁';
+      document.getElementById('ghost-delta-lbl').style.color = 'var(--muted)';
+    }
+
+    function updateGhostTick() {
+      if (pracMode !== 'ghost' || !startTime || isDone) return;
+      const elapsedMs = Date.now() - startTime;
+      const mePct = Math.min(100, Math.round((typed.length / targetText.length) * 100));
+      document.getElementById('track-fill-me').style.width = mePct + '%';
+      document.getElementById('track-pct-me').textContent = mePct + '%';
+
+      if (ghostTimestamps && ghostTimestamps.length > 0) {
+        let gIdx = 0;
+        while (gIdx < ghostTimestamps.length && ghostTimestamps[gIdx] <= elapsedMs) gIdx++;
+        const prevGhost = ghostPosIdx;
+        ghostPosIdx = Math.min(gIdx, targetText.length);
+        const gPct = Math.min(100, Math.round((ghostPosIdx / targetText.length) * 100));
+        document.getElementById('track-fill-ghost').style.width = gPct + '%';
+        document.getElementById('track-pct-ghost').textContent = gPct + '%';
+
+        const diff = typed.length - ghostPosIdx;
+        const deltaEl = document.getElementById('ghost-delta-lbl');
+        if (diff > 0) {
+          deltaEl.textContent = `+${diff} letras delante 🔥`;
+          deltaEl.style.color = 'var(--success)';
+        } else if (diff < 0) {
+          deltaEl.textContent = `${diff} letras detrás 👻`;
+          deltaEl.style.color = 'var(--error)';
+        } else {
+          deltaEl.textContent = '¡Empatados! ⚡';
+          deltaEl.style.color = 'var(--primary)';
+        }
+
+        if (prevGhost !== ghostPosIdx) renderTypingText();
+      } else {
+        document.getElementById('ghost-delta-lbl').textContent = 'Grabando tu primer tiempo fantasma...';
+      }
+    }
+
+    // =========================================================================
+    // 6. PRACTICE ENGINE
+    // =========================================================================
+    let pracMode = 'course'; // 'course' | 'time30' | 'time60' | 'quotes' | 'weak' | 'custom'
+    let pracLessonIdx = 0;
+    let targetText = '';
+    let typed = '';
+    let startTime = null;
+    let timerId = null;
+    let timeLimit = null;
+    let totalPresses = 0;
+    let errorPresses = 0;
+    let isDone = false;
+    let isComposing = false;
+    let lastHitTime = null;
+    let hadErrorOnCurrentChar = false;
+    let kbPeekTimer = null;
+
+    function applyKbVisibility(forcePeek = false) {
+      const mode = state.kbMode || 'show';
+      const btn = document.getElementById('btn-kb-vis');
+      if (btn) {
+        btn.textContent = mode === 'show' ? '👁️ Teclado: Visible' : (mode === 'onError' ? '👁️ Solo al fallar' : '🙈 Teclado: Oculto');
+      }
+      const guide = document.getElementById('guide-card');
+      const prompt = document.getElementById('next-prompt');
+      const shouldShow = mode === 'show' || (mode === 'onError' && forcePeek);
+      if (guide) guide.classList.toggle('hidden', !shouldShow);
+      if (prompt) prompt.classList.toggle('hidden', !shouldShow);
+    }
+
+    function triggerKbPeekOnError() {
+      if ((state.kbMode || 'show') !== 'onError') return;
+      if (kbPeekTimer) clearTimeout(kbPeekTimer);
+      applyKbVisibility(true);
+      kbPeekTimer = setTimeout(() => {
+        if (!isDone) applyKbVisibility(false);
+      }, 1500);
+    }
+
+    const elTypeInput = document.getElementById('type-input');
+    const elTypingText = document.getElementById('typing-text');
+    const elTypingCard = document.getElementById('typing-card');
+
+    function stopTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      if (ghostAnimId) { clearInterval(ghostAnimId); ghostAnimId = null; }
+      if (kbPeekTimer) { clearTimeout(kbPeekTimer); kbPeekTimer = null; }
+    }
+
+    function randomWords(n) {
+      const out = [];
+      for (let i = 0; i < n; i++) out.push(WORDS_ES[Math.floor(Math.random() * WORDS_ES.length)]);
+      return out.join(' ');
+    }
+
+    function startCourseLesson(idx) {
+      pracMode = 'course';
+      pracLessonIdx = idx;
+      const l = LESSONS[idx];
+      launchPractice({
+        title: `Lección ${idx + 1} · ${l.name}`,
+        sub: `Meta orientativa: ${l.goal} PPM`,
+        tip: l.tip,
+        text: l.text,
+        limitSec: null
+      });
+    }
+
+    function startFreeMode(mode, customStr) {
+      pracMode = mode;
+      if (mode === 'time30') {
+        launchPractice({ title: 'Contrarreloj · 30 segundos', sub: 'Escribe con calma y ritmo', tip: 'El tiempo empieza en cuanto pulses la primera tecla.', text: randomWords(45), limitSec: 30 });
+      } else if (mode === 'time60') {
+        launchPractice({ title: 'Contrarreloj · 60 segundos', sub: 'Prueba completa de 1 minuto', tip: 'El tiempo empieza en cuanto pulses la primera tecla.', text: randomWords(90), limitSec: 60 });
+      } else if (mode === 'quotes') {
+        const shuffled = [...QUOTES_ES].sort(() => Math.random() - 0.5);
+        launchPractice({ title: 'Frases reales en español', sub: 'Tildes, mayúsculas y puntuación', tip: 'Recuerda pulsar ´ antes de la vocal cuando lleva tilde.', text: shuffled.slice(0, 2).join(' '), limitSec: null });
+      } else if (mode === 'weak') {
+        const weak = getWeakKeys(5).map(w => w.k);
+        let txt = '';
+        if (weak.length === 0) {
+          txt = randomWords(22);
+        } else {
+          const filtered = WORDS_ES.filter(w => weak.some(c => w.includes(c)));
+          const pool = filtered.length >= 8 ? filtered : WORDS_ES;
+          const arr = [];
+          for (let i = 0; i < 22; i++) arr.push(pool[Math.floor(Math.random() * pool.length)]);
+          txt = arr.join(' ');
+        }
+        launchPractice({
+          title: 'Entrenamiento de teclas difíciles',
+          sub: weak.length ? 'Enfocado en: ' + weak.map(x => x.toUpperCase()).join(', ') : 'Ejercicio diagnóstico',
+          tip: 'Tómate tu tiempo en las teclas que te cuestan: la precisión es la clave.',
+          text: txt,
+          limitSec: null
+        });
+      } else if (mode === 'custom') {
+        const clean = (customStr || '').replace(/\s+/g, ' ').trim() || 'Escribe aquí tu propio texto en español.';
+        launchPractice({ title: 'Texto personalizado', sub: 'Tu propio texto', tip: 'Coloca los índices en F y J y empieza cuando quieras.', text: clean, limitSec: null });
+      }
+    }
+
+    function launchPractice({ title, sub, tip, text, limitSec }) {
+      showView('practice');
+      stopTimer();
+      targetText = text;
+      typed = '';
+      startTime = null;
+      lastHitTime = null;
+      hadErrorOnCurrentChar = false;
+      timeLimit = limitSec;
+      totalPresses = 0;
+      errorPresses = 0;
+      isDone = false;
+      elTypeInput.value = '';
+      if (kbPeekTimer) { clearTimeout(kbPeekTimer); kbPeekTimer = null; }
+      applyKbVisibility(false);
+
+      document.getElementById('prac-title').textContent = title;
+      document.getElementById('prac-sub').textContent = sub;
+      document.getElementById('intro-tip-text').textContent = tip;
+      document.getElementById('intro-tip').classList.remove('hidden');
+      document.getElementById('practice-active-area').classList.remove('hidden');
+      document.getElementById('practice-result').classList.add('hidden');
+      document.getElementById('res-elo-box').classList.add('hidden');
+      document.getElementById('ghost-track-panel').classList.toggle('hidden', pracMode !== 'ghost');
+      document.getElementById('live-time-lbl').textContent = limitSec ? 'Quedan' : 'Tiempo';
+
+      renderTypingText();
+      updateLiveMetrics();
+      renderKeyboardAndHands();
+      setTimeout(() => elTypeInput.focus(), 40);
+    }
+
+    function analyzeChar(ch) {
+      if (!ch) return null;
+      let needAccent = false;
+      let base = ch;
+      if (ACCENT_BASE[ch]) { needAccent = true; base = ACCENT_BASE[ch]; }
+      let needShift = false;
+      let key = base;
+      if (SHIFT_MAP[base]) { needShift = true; key = SHIFT_MAP[base]; }
+      else if (base !== base.toLowerCase() && base === base.toUpperCase()) { needShift = true; key = base.toLowerCase(); }
+      const fmap = state.fingers === 3 ? F3 : F4;
+      const fid = fmap[key] || 'th';
+      const isLeft = ['lp','lr','lm','li'].includes(fid);
+      const shiftSide = needShift ? (isLeft ? 'ShiftR' : 'ShiftL') : null;
+      return { baseKey: key, needShift, needAccent, shiftSide, fid };
+    }
+
+    function renderTypingText() {
+      let html = '';
+      const showGhostCursor = pracMode === 'ghost' && ghostTimestamps && !isDone && ghostPosIdx < targetText.length;
+      for (let i = 0; i < targetText.length; i++) {
+        const ch = targetText[i];
+        const safe = ch === ' ' ? '&nbsp;' : ch.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const isGhostHere = showGhostCursor && i === ghostPosIdx && i !== typed.length;
+        if (i < typed.length) {
+          html += `<span class="${isGhostHere ? 'ch-ok ch-ghost' : 'ch-ok'}">${safe}</span>`;
+        } else if (i === typed.length) {
+          html += `<span class="ch-cur">${safe}</span>`;
+        } else {
+          html += `<span class="${isGhostHere ? 'ch-pend ch-ghost' : 'ch-pend'}">${safe}</span>`;
+        }
+      }
+      elTypingText.innerHTML = html;
+      const pct = targetText.length ? Math.min(100, (typed.length / targetText.length) * 100) : 0;
+      document.getElementById('prac-bar').style.width = pct + '%';
+    }
+
+    function renderKeyboardAndHands(errKey = null) {
+      const nextCh = !isDone ? targetText[typed.length] : '';
+      const info = analyzeChar(nextCh);
+      const fmap = state.fingers === 3 ? F3 : F4;
+
+      const kb = document.getElementById('kb-container');
+      kb.innerHTML = '';
+      KB_ROWS.forEach(row => {
+        const rDiv = document.createElement('div');
+        rDiv.className = 'kb-row';
+        row.forEach(item => {
+          const fid = fmap[item.k] || 'th';
+          const meta = FMETA[fid];
+          const isTarget = info && (
+            item.k === info.baseKey ||
+            (info.needShift && item.k === info.shiftSide) ||
+            (info.needAccent && item.k === '´')
+          );
+          const isErr = errKey && item.k === errKey;
+
+          const d = document.createElement('div');
+          d.className = 'key' + (isTarget ? ' target' : '') + (isErr ? ' flash-err' : '');
+          d.style.flex = `${item.w} 1 0px`;
+          d.style.maxWidth = `${item.w * 54}px`;
+          const lbl = item.l || (item.k.length === 1 ? item.k.toUpperCase() : item.k);
+          d.innerHTML = `
+            <span>${lbl}</span>
+            ${item.bump ? '<span class="key-bump"></span>' : ''}
+            <span class="key-bar" style="background:${meta.color}"></span>
+          `;
+          rDiv.appendChild(d);
+        });
+        kb.appendChild(rDiv);
+      });
+
+      // Reset hands SVG
+      document.querySelectorAll('.svg-finger').forEach(el => {
+        el.setAttribute('fill', 'var(--surface-2)');
+        el.setAttribute('opacity', '0.6');
+      });
+
+      if (info) {
+        const meta = FMETA[info.fid];
+        const keyLabel = nextCh === ' ' ? 'ESPACIO' : nextCh;
+        document.getElementById('hint-key').textContent = keyLabel;
+        const fBadge = document.getElementById('hint-finger');
+        fBadge.textContent = meta.name;
+        fBadge.style.background = meta.color;
+
+        let extra = '';
+        if (info.needAccent) extra += ' · (pulsa primero la tecla ´ y luego la vocal)';
+        if (info.needShift) extra += ' · (mantén pulsado Shift)';
+        document.getElementById('hint-extra').textContent = extra;
+
+        const activeFingers = [info.fid];
+        if (info.needShift && info.shiftSide) activeFingers.push(info.shiftSide === 'ShiftL' ? 'lp' : 'rp');
+        activeFingers.forEach(fid => {
+          const m = FMETA[fid];
+          if (!m) return;
+          m.svg.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) { el.setAttribute('fill', m.color); el.setAttribute('opacity', '1'); }
+          });
+        });
+      }
+    }
+
+    function updateLiveMetrics() {
+      const elapsed = startTime ? (Date.now() - startTime) / 1000 : 0;
+      if (timeLimit) {
+        const rem = Math.max(0, Math.ceil(timeLimit - elapsed));
+        document.getElementById('live-time').textContent = rem + 's';
+        if (startTime && rem <= 0 && !isDone) { finishPractice(); return; }
+      } else {
+        document.getElementById('live-time').textContent = Math.floor(elapsed) + 's';
+      }
+
+      const acc = totalPresses === 0 ? 100 : Math.max(0, Math.round(((totalPresses - errorPresses) / totalPresses) * 100));
+      document.getElementById('live-acc').textContent = acc + '%';
+      const wpm = (startTime && elapsed > 0.5) ? Math.round((typed.length / 5) / (elapsed / 60)) : 0;
+      document.getElementById('live-wpm').textContent = wpm;
+    }
+
+    function finishPractice() {
+      if (isDone) return;
+      isDone = true;
+      stopTimer();
+      updateLiveMetrics();
+
+      const wpm = parseInt(document.getElementById('live-wpm').textContent, 10) || 0;
+      const acc = parseInt(document.getElementById('live-acc').textContent, 10) || 100;
+      const durSec = startTime ? Math.max(1, Math.round((Date.now() - startTime) / 1000)) : 1;
+      recordDailyAndStreak(durSec);
+
+      const sessionLabel = pracMode === 'course'
+        ? `Lección ${pracLessonIdx + 1} · ${LESSONS[pracLessonIdx].name}`
+        : (document.getElementById('prac-title').textContent || pracMode);
+      state.sessions.push({ date: new Date().toISOString(), wpm, acc, mode: pracMode, label: sessionLabel });
+      if (state.sessions.length > 100) state.sessions.shift();
+
+      let stars = 3;
+      let customResultTitle = null;
+      let customResultMsg = null;
+      const eloBox = document.getElementById('res-elo-box');
+      eloBox.classList.add('hidden');
+
+      if (pracMode === 'course') {
+        const l = LESSONS[pracLessonIdx];
+        stars = 1;
+        if (acc >= 90 && wpm >= Math.round(l.goal * 0.7)) stars = 2;
+        if (acc >= 94 && wpm >= l.goal) stars = 3;
+        const prev = state.completed[l.id];
+        state.completed[l.id] = {
+          stars: Math.max(stars, prev ? prev.stars : 0),
+          bestWpm: Math.max(wpm, prev ? prev.bestWpm : 0),
+          bestAcc: Math.max(acc, prev ? prev.bestAcc : 0)
+        };
+      } else if (pracMode === 'ghost') {
+        const elapsedMs = startTime ? Math.max(500, Date.now() - startTime) : 1000;
+        if (!state.ghosts) state.ghosts = {};
+        const prevPb = state.ghosts[currentCircuitId];
+        const isNewPb = acc >= 85 && (!prevPb || elapsedMs < prevPb.timeMs);
+
+        if (isNewPb) {
+          state.ghosts[currentCircuitId] = {
+            timeMs: elapsedMs,
+            wpm,
+            acc,
+            timestamps: currentRunTimestamps
+          };
+        }
+
+        // Chess ELO calculation (K=32)
+        const oldElo = Math.round(state.elo || 800);
+        const oppElo = ghostRivalInfo ? ghostRivalInfo.elo : oldElo;
+        let won = false;
+        if (ghostRivalInfo && ghostRivalInfo.timeMs) {
+          won = acc >= 85 && elapsedMs <= ghostRivalInfo.timeMs;
+        } else {
+          won = acc >= 85;
+        }
+        const expectedScore = 1 / (1 + Math.pow(10, (oppElo - oldElo) / 400));
+        const actualScore = won ? 1 : 0;
+        let delta = Math.round(32 * (actualScore - expectedScore));
+        if (won && delta < 4) delta = 4;
+        if (won && acc >= 96) delta += 3;
+        const newElo = Math.max(400, oldElo + delta);
+        state.elo = newElo;
+        state.bestElo = Math.max(newElo, Math.round(state.bestElo || 800));
+        updateEloUI();
+
+        stars = won ? (acc >= 95 ? 3 : 2) : 1;
+        const sign = delta >= 0 ? '+' : '';
+        eloBox.innerHTML = `<span>♟️</span><span style="color:${delta >= 0 ? 'var(--success)' : 'var(--error)'}">${sign}${delta} ELO</span><span style="color:var(--muted); font-size:13px;">(${oldElo} → ${newElo} · ${getEloRank(newElo).title})</span>`;
+        eloBox.classList.remove('hidden');
+
+        if (ghostRivalInfo && ghostRivalInfo.isBot) {
+          if (won && isNewPb && prevPb) {
+            const savedSec = ((prevPb.timeMs - elapsedMs) / 1000).toFixed(1);
+            customResultTitle = `🏆 ¡Victoria + Nuevo Récord! (-${savedSec}s)`;
+            customResultMsg = `Ganaste a ${ghostRivalInfo.name} en ${(elapsedMs / 1000).toFixed(1)}s y además batiste tu marca personal.`;
+          } else if (won) {
+            customResultTitle = `🏁 ¡Victoria contra ${ghostRivalInfo.name}!`;
+            customResultMsg = `Terminaste en ${(elapsedMs / 1000).toFixed(1)}s con ${acc}% de precisión.`;
+          } else if (isNewPb && prevPb) {
+            const savedSec = ((prevPb.timeMs - elapsedMs) / 1000).toFixed(1);
+            customResultTitle = `⏱️ ¡Nuevo Récord Personal! (-${savedSec}s)`;
+            customResultMsg = `Te ganó ${ghostRivalInfo.name}, pero mejoraste tu propia marca (${(elapsedMs / 1000).toFixed(1)}s).`;
+          } else {
+            customResultTitle = acc < 85 ? '⚠️ Precisión baja (<85%)' : `🤖 Te ganó ${ghostRivalInfo.name}`;
+            customResultMsg = acc < 85
+              ? 'Para puntuar victoria necesitas al menos 85% de precisión. ¡Inténtalo un punto más controlado!'
+              : `Terminaste en ${(elapsedMs / 1000).toFixed(1)}s. ¡Sigue intentándolo para ganarle!`;
+          }
+        } else if (isNewPb && prevPb) {
+          const savedSec = ((prevPb.timeMs - elapsedMs) / 1000).toFixed(1);
+          customResultTitle = `🏆 ¡NUEVO RÉCORD! (-${savedSec}s)`;
+          customResultMsg = `Has batido tu fantasma en ${(elapsedMs / 1000).toFixed(1)}s. Esta carrera queda guardada como tu nuevo fantasma.`;
+        } else if (isNewPb && !prevPb) {
+          customResultTitle = `👻 ¡Primer fantasma grabado! (${(elapsedMs / 1000).toFixed(1)}s)`;
+          customResultMsg = 'En tu próxima carrera en este circuito podrás competir en directo contra este tiempo.';
+        } else if (won) {
+          customResultTitle = `🏁 ¡Victoria contra ${ghostRivalInfo.name}!`;
+          customResultMsg = `Terminaste en ${(elapsedMs / 1000).toFixed(1)}s con ${acc}% de precisión.`;
+        } else {
+          customResultTitle = acc < 85 ? '⚠️ Precisión baja (<85%)' : `👻 Te ganó ${ghostRivalInfo.name}`;
+          customResultMsg = acc < 85
+            ? 'Para puntuar victoria necesitas al menos 85% de precisión. ¡Inténtalo un punto más controlado!'
+            : `Terminaste en ${(elapsedMs / 1000).toFixed(1)}s. ¡Vuelve a intentarlo y adelanta al fantasma!`;
+        }
+      } else {
+        stars = acc >= 95 ? 3 : (acc >= 88 ? 2 : 1);
+      }
+
+      saveAppState();
+
+      document.getElementById('practice-active-area').classList.add('hidden');
+      document.getElementById('intro-tip').classList.add('hidden');
+      document.getElementById('ghost-track-panel').classList.add('hidden');
+      document.getElementById('practice-result').classList.remove('hidden');
+      document.getElementById('res-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('res-wpm').textContent = wpm;
+      document.getElementById('res-acc').textContent = acc + '%';
+      document.getElementById('res-err').textContent = errorPresses;
+
+      document.getElementById('res-title').textContent = customResultTitle || (stars === 3 ? '¡Increíble, dominada!' : (stars === 2 ? '¡Muy bien hecho!' : '¡Buen comienzo!'));
+      document.getElementById('res-msg').textContent = customResultMsg || (acc >= 94
+        ? 'Tu precisión fue excelente. Ya puedes pasar a la siguiente lección.'
+        : 'Consejo: repite una vez más yendo un poco más despacio para subir tu precisión por encima del 94%.');
+
+      const nextBtn = document.getElementById('btn-res-next');
+      if (pracMode === 'course' && pracLessonIdx < LESSONS.length - 1) {
+        nextBtn.textContent = `Siguiente: Lección ${pracLessonIdx + 2} →`;
+        nextBtn.classList.remove('hidden');
+      } else if (pracMode === 'ghost') {
+        nextBtn.textContent = 'Elegir otro circuito →';
+        nextBtn.classList.remove('hidden');
+      } else if (pracMode !== 'course') {
+        nextBtn.textContent = 'Nuevo ejercicio →';
+        nextBtn.classList.remove('hidden');
+      } else {
+        nextBtn.classList.add('hidden');
+      }
+    }
+
+    // Native input handler (intuitive: waits for the correct key on mistake!)
+    elTypeInput.addEventListener('compositionstart', () => { isComposing = true; });
+    elTypeInput.addEventListener('compositionend', () => { isComposing = false; processTyped(); });
+    elTypeInput.addEventListener('input', () => { if (!isComposing) processTyped(); });
+
+    function processTyped() {
+      if (isDone) { elTypeInput.value = ''; return; }
+      const val = elTypeInput.value;
+      if (!val) return;
+      elTypeInput.value = '';
+
+      if (!startTime) {
+        startTime = Date.now();
+        document.getElementById('intro-tip').classList.add('hidden');
+        timerId = setInterval(updateLiveMetrics, 250);
+        if (pracMode === 'ghost') {
+          ghostAnimId = setInterval(updateGhostTick, 80);
+        }
+      }
+
+      for (let i = 0; i < val.length; i++) {
+        if (isDone) break;
+        const ch = val[i];
+        const expected = targetText[typed.length];
+        totalPresses++;
+
+        const statK = (ACCENT_BASE[expected] || expected).toLowerCase();
+        if (!state.keyStats[statK]) state.keyStats[statK] = { hits: 0, errors: 0 };
+
+        if (ch === expected) {
+          const nowHit = Date.now();
+          state.keyStats[statK].hits++;
+          if (lastHitTime !== null && !hadErrorOnCurrentChar) {
+            const rawDelta = nowHit - lastHitTime;
+            // Ignore >2000ms pauses (user resting/distracted) so latency stays accurate
+            if (rawDelta >= 40 && rawDelta <= 2000) {
+              state.keyStats[statK].totalMs = (state.keyStats[statK].totalMs || 0) + rawDelta;
+              state.keyStats[statK].timedHits = (state.keyStats[statK].timedHits || 0) + 1;
+            }
+          }
+          lastHitTime = nowHit;
+          hadErrorOnCurrentChar = false;
+          typed += ch;
+          if (pracMode === 'ghost') {
+            currentRunTimestamps.push(nowHit - startTime);
+            updateGhostTick();
+          }
+          beep(false);
+          if (timeLimit && typed.length > targetText.length - 30) {
+            targetText += ' ' + randomWords(25);
+          }
+          if (!timeLimit && typed.length >= targetText.length) {
+            finishPractice();
+            return;
+          }
+          renderTypingText();
+          renderKeyboardAndHands();
+        } else {
+          hadErrorOnCurrentChar = true;
+          state.keyStats[statK].errors++;
+          errorPresses++;
+          triggerKbPeekOnError();
+          // Record exact confusion (expected -> pressed)
+          if (!state.keyConfusions) state.keyConfusions = {};
+          const actualK = (ACCENT_BASE[ch] || ch).toLowerCase();
+          if (actualK && actualK !== statK) {
+            if (!state.keyConfusions[statK]) state.keyConfusions[statK] = {};
+            state.keyConfusions[statK][actualK] = (state.keyConfusions[statK][actualK] || 0) + 1;
+          }
+          beep(true);
+          const errBase = analyzeChar(ch)?.baseKey;
+          renderKeyboardAndHands(errBase);
+          setTimeout(() => { if (!isDone) renderKeyboardAndHands(); }, 180);
+        }
+      }
+      updateLiveMetrics();
+    }
+
+    // Live CapsLock indicator + keep keyboard focused in practice view
+    function updateCapsWarning(e) {
+      if (typeof e.getModifierState === 'function') {
+        const capsOn = e.getModifierState('CapsLock');
+        document.getElementById('caps-warning').classList.toggle('hidden', !capsOn);
+      }
+    }
+    document.addEventListener('keyup', updateCapsWarning);
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('view-practice').classList.contains('hidden') && !isDone) {
+        if (e.target.tagName !== 'BUTTON') elTypeInput.focus();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      updateCapsWarning(e);
+      if (!document.getElementById('view-practice').classList.contains('hidden') && !isDone) {
+        if (document.activeElement !== elTypeInput && e.key.length === 1) {
+          elTypeInput.focus();
+        }
+      }
+    });
+
+    // =========================================================================
+    // 7. WIRE UI EVENTS
+    // =========================================================================
+    document.getElementById('btn-home-logo').addEventListener('click', () => showView('home'));
+    document.getElementById('btn-lessons-back').addEventListener('click', () => showView('home'));
+    document.getElementById('btn-free-back').addEventListener('click', () => showView('home'));
+    document.getElementById('btn-stats-back').addEventListener('click', () => showView('home'));
+    document.getElementById('btn-practice-back').addEventListener('click', () => showView(lastViewBeforePractice));
+
+    document.getElementById('card-goto-lessons').addEventListener('click', () => showView('lessons'));
+    document.getElementById('card-goto-free').addEventListener('click', () => showView('free'));
+    document.getElementById('btn-topbar-elo').addEventListener('click', () => showView('ghost'));
+    document.getElementById('btn-ghost-back').addEventListener('click', () => showView('home'));
+    document.getElementById('card-goto-ghost').addEventListener('click', () => showView('ghost'));
+    document.getElementById('card-goto-stats').addEventListener('click', () => showView('stats'));
+
+    document.querySelectorAll('.rival-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedRival = btn.dataset.rival;
+        renderGhostHub();
+      });
+    });
+
+    document.getElementById('btn-start-next').addEventListener('click', () => {
+      lastViewBeforePractice = 'home';
+      startCourseLesson(getNextLessonIndex());
+    });
+
+    document.getElementById('seg-4').addEventListener('click', () => { state.fingers = 4; applyThemeAndSound(); saveAppState(); });
+    document.getElementById('seg-3').addEventListener('click', () => { state.fingers = 3; applyThemeAndSound(); saveAppState(); });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      state.sound = !state.sound;
+      applyThemeAndSound();
+      saveAppState();
+      if (state.sound) beep(false);
+    });
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyThemeAndSound();
+      saveAppState();
+    });
+
+    document.querySelectorAll('[data-free]').forEach(card => {
+      card.addEventListener('click', () => {
+        lastViewBeforePractice = 'free';
+        startFreeMode(card.dataset.free);
+      });
+    });
+
+    document.getElementById('btn-start-custom').addEventListener('click', () => {
+      lastViewBeforePractice = 'free';
+      startFreeMode('custom', document.getElementById('custom-textarea').value);
+    });
+
+    document.getElementById('btn-practice-weak-from-stats').addEventListener('click', () => {
+      lastViewBeforePractice = 'stats';
+      startFreeMode('weak');
+    });
+
+    document.getElementById('btn-kb-vis').addEventListener('click', () => {
+      const order = ['show', 'onError', 'hide'];
+      const idx = (order.indexOf(state.kbMode || 'show') + 1) % order.length;
+      state.kbMode = order[idx];
+      saveAppState();
+      applyKbVisibility(false);
+      elTypeInput.focus();
+    });
+
+    document.getElementById('btn-prac-restart').addEventListener('click', () => {
+      if (pracMode === 'course') startCourseLesson(pracLessonIdx);
+      else if (pracMode === 'ghost') startGhostRace(currentCircuitId);
+      else if (pracMode === 'custom') startFreeMode('custom', targetText);
+      else startFreeMode(pracMode);
+    });
+
+    document.getElementById('btn-res-repeat').addEventListener('click', () => {
+      if (pracMode === 'course') startCourseLesson(pracLessonIdx);
+      else if (pracMode === 'ghost') startGhostRace(currentCircuitId);
+      else if (pracMode === 'custom') startFreeMode('custom', targetText);
+      else startFreeMode(pracMode);
+    });
+
+    document.getElementById('btn-res-next').addEventListener('click', () => {
+      if (pracMode === 'course' && pracLessonIdx < LESSONS.length - 1) startCourseLesson(pracLessonIdx + 1);
+      else if (pracMode === 'ghost') showView('ghost');
+      else startFreeMode(pracMode);
+    });
+
+    document.getElementById('btn-reset-all').addEventListener('click', async () => {
+      if (!confirm('¿Seguro que quieres borrar todo tu progreso?')) return;
+      state = DEFAULT_STATE();
+      try { localStorage.removeItem('mecanografia_facil_v1'); } catch (e) {}
+      try { if (window.pywebview && window.pywebview.api) await window.pywebview.api.reset_progress(); } catch (e) {}
+      applyThemeAndSound();
+      renderStats();
+    });
+
+    // Wait for pywebview API if running inside desktop app, otherwise init immediately
+    if (window.pywebview) {
+      loadAppState();
+    } else {
+      window.addEventListener('pywebviewready', loadAppState);
+      setTimeout(() => { if (!window.pywebview) loadAppState(); }, 120);
+    }
+  </script>
+</body>
+</html>
