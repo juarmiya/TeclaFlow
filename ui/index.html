@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mecanografía Fácil</title>
+  <title>TeclaFlow</title>
   <style>
     :root[data-theme="dark"] {
       --bg: #070b17;
@@ -324,6 +324,9 @@
       line-height: 1.65;
       letter-spacing: 0.04em;
       min-height: 92px;
+      max-height: 195px;
+      overflow-y: auto;
+      scroll-behavior: smooth;
       word-break: break-word;
     }
     .ch-ok { color: var(--success); }
@@ -798,12 +801,12 @@
           </defs>
           <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#logoBg)" stroke="url(#logoGlow)" stroke-width="5"/>
           <rect x="24" y="28" width="68" height="68" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
-          <text x="58" y="76" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="42" font-weight="800" fill="#f8fafc">Ñ</text>
+          <text x="56" y="75" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="40" font-weight="800" letter-spacing="-1" fill="#f8fafc">Tf</text>
           <path d="M95 22 L78 58 L93 58 L84 96 L112 50 L96 50 Z" fill="url(#logoGlow)"/>
         </svg>
       </div>
       <div>
-        <div class="brand-title">Mecanografía Pro</div>
+        <div class="brand-title">TeclaFlow</div>
         <div class="brand-sub">Aprende a escribir sin mirar el teclado</div>
       </div>
     </div>
@@ -1301,7 +1304,11 @@
       '0':'rp',"'":'rp','¡':'rp','p':'rp','`':'rp','+':'rp','ñ':'rp','´':'rp','ç':'rp','-':'rp','Backspace':'rp','Enter':'rp','ShiftR':'rp',
       ' ':'th'
     };
-    const F3 = { ...F4, '1':'lr','q':'lr','a':'lr','z':'lr','<':'lr','0':'rr','p':'rr','ñ':'rr','-':'rr','´':'rr' };
+    const F3 = { ...F4, 'º':'lr','1':'lr','q':'lr','a':'lr','z':'lr','<':'lr','0':'rr',"'":'rr','¡':'rr','p':'rr','`':'rr','+':'rr','ñ':'rr','´':'rr','ç':'rr','-':'rr' };
+
+    function escHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
     const FMETA = {
       lp: { name: 'Meñique izquierdo', color: 'var(--pinky)', svg: ['f-lp'] },
@@ -1369,12 +1376,15 @@
     }
 
     let state = DEFAULT_STATE();
+    let pywebviewLoaded = false;
 
-    async function loadAppState() {
+    async function loadAppState(fromPywebview = false) {
+      if (pywebviewLoaded && !fromPywebview) return;
       let loaded = null;
       try {
         if (window.pywebview && window.pywebview.api) {
           loaded = await window.pywebview.api.load_progress();
+          pywebviewLoaded = true;
         }
       } catch (e) {}
       if (!loaded) {
@@ -1482,12 +1492,15 @@
       document.getElementById('home-progress-fill').style.width = pct + '%';
       document.getElementById('home-progress-text').textContent = `${doneCount} de ${LESSONS.length} lecciones completadas (${pct}%)`;
 
-      // Daily 10-min goal + streak
+      // Daily 10-min goal + active streak (reset display if last session was before yesterday)
       const today = getTodayStr();
+      const yDate = new Date(Date.now() - 86400000);
+      const yesterday = `${yDate.getFullYear()}-${String(yDate.getMonth() + 1).padStart(2, '0')}-${String(yDate.getDate()).padStart(2, '0')}`;
       const todaySec = (state.daily && state.daily.date === today) ? (state.daily.seconds || 0) : 0;
       const todayMin = Math.floor(todaySec / 60);
       const dailyPct = Math.min(100, Math.round((todaySec / 600) * 100));
-      const streakCount = (state.streak && state.streak.count) ? state.streak.count : 0;
+      const streakActive = state.streak && (state.streak.lastDate === today || state.streak.lastDate === yesterday);
+      const streakCount = streakActive ? (state.streak.count || 0) : 0;
       document.getElementById('home-streak-txt').textContent = `🔥 Racha: ${streakCount} ${streakCount === 1 ? 'día' : 'días'}`;
       document.getElementById('home-daily-txt').textContent = todaySec >= 600
         ? `✅ ¡Meta diaria cumplida! (${todayMin} min)`
@@ -1777,7 +1790,7 @@
         const pathAcc = ptsAcc.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
 
         const dotsWpm = ptsWpm.map(p =>
-          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--primary)" stroke="var(--surface)" stroke-width="1.5"><title>${p.s.label || 'Sesión'}: ${p.s.wpm} PPM · ${p.s.acc}% precisión</title></circle>`
+          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--primary)" stroke="var(--surface)" stroke-width="1.5"><title>${escHtml(p.s.label || 'Sesión')}: ${p.s.wpm} PPM · ${p.s.acc}% precisión</title></circle>`
         ).join('');
         const dotsAcc = ptsAcc.map(p =>
           `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="var(--success)" stroke="var(--surface)" stroke-width="1"><title>Precisión: ${p.s.acc}% (${p.s.wpm} PPM)</title></circle>`
@@ -1895,7 +1908,7 @@
           return `
             <tr>
               <td style="color:var(--muted);">${dateStr}</td>
-              <td style="font-weight:600;">${modeLabel}</td>
+              <td style="font-weight:600;">${escHtml(modeLabel)}</td>
               <td style="font-weight:700;">${s.wpm} PPM</td>
               <td style="font-weight:700; color:${accColor};">${s.acc}%</td>
             </tr>
@@ -2004,8 +2017,8 @@
       if (pracMode !== 'ghost' || !startTime || isDone) return;
       const elapsedMs = Date.now() - startTime;
       const mePct = Math.min(100, Math.round((typed.length / targetText.length) * 100));
-      document.getElementById('track-fill-me').style.width = mePct + '%';
-      document.getElementById('track-pct-me').textContent = mePct + '%';
+      elTrackFillMe.style.width = mePct + '%';
+      elTrackPctMe.textContent = mePct + '%';
 
       if (ghostTimestamps && ghostTimestamps.length > 0) {
         let gIdx = 0;
@@ -2013,25 +2026,24 @@
         const prevGhost = ghostPosIdx;
         ghostPosIdx = Math.min(gIdx, targetText.length);
         const gPct = Math.min(100, Math.round((ghostPosIdx / targetText.length) * 100));
-        document.getElementById('track-fill-ghost').style.width = gPct + '%';
-        document.getElementById('track-pct-ghost').textContent = gPct + '%';
+        elTrackFillGhost.style.width = gPct + '%';
+        elTrackPctGhost.textContent = gPct + '%';
 
         const diff = typed.length - ghostPosIdx;
-        const deltaEl = document.getElementById('ghost-delta-lbl');
         if (diff > 0) {
-          deltaEl.textContent = `+${diff} letras delante 🔥`;
-          deltaEl.style.color = 'var(--success)';
+          elGhostDeltaLbl.textContent = `+${diff} letras delante 🔥`;
+          elGhostDeltaLbl.style.color = 'var(--success)';
         } else if (diff < 0) {
-          deltaEl.textContent = `${diff} letras detrás 👻`;
-          deltaEl.style.color = 'var(--error)';
+          elGhostDeltaLbl.textContent = `${diff} letras detrás 👻`;
+          elGhostDeltaLbl.style.color = 'var(--error)';
         } else {
-          deltaEl.textContent = '¡Empatados! ⚡';
-          deltaEl.style.color = 'var(--primary)';
+          elGhostDeltaLbl.textContent = '¡Empatados! ⚡';
+          elGhostDeltaLbl.style.color = 'var(--primary)';
         }
 
         if (prevGhost !== ghostPosIdx) renderTypingText();
       } else {
-        document.getElementById('ghost-delta-lbl').textContent = 'Grabando tu primer tiempo fantasma...';
+        elGhostDeltaLbl.textContent = 'Grabando tu primer tiempo fantasma...';
       }
     }
 
@@ -2052,6 +2064,30 @@
     let lastHitTime = null;
     let hadErrorOnCurrentChar = false;
     let kbPeekTimer = null;
+    let errFlashTimer = null;
+
+    // Performance caches for zero-lag typing (incremental DOM updates)
+    let typingSpans = [];
+    let lastPaintedTyped = -1;
+    let lastPaintedGhost = -1;
+    let kbBuiltForFingers = null;
+    const kbKeyElements = new Map();
+    let kbActiveKeys = [];
+    let kbErrKey = null;
+
+    const elPracBar = document.getElementById('prac-bar');
+    const elLiveWpm = document.getElementById('live-wpm');
+    const elLiveAcc = document.getElementById('live-acc');
+    const elLiveTime = document.getElementById('live-time');
+    const elTrackFillMe = document.getElementById('track-fill-me');
+    const elTrackPctMe = document.getElementById('track-pct-me');
+    const elTrackFillGhost = document.getElementById('track-fill-ghost');
+    const elTrackPctGhost = document.getElementById('track-pct-ghost');
+    const elGhostDeltaLbl = document.getElementById('ghost-delta-lbl');
+    const elHintKey = document.getElementById('hint-key');
+    const elHintFinger = document.getElementById('hint-finger');
+    const elHintExtra = document.getElementById('hint-extra');
+    const elSvgFingers = Array.from(document.querySelectorAll('.svg-finger'));
 
     function applyKbVisibility(forcePeek = false) {
       const mode = state.kbMode || 'show';
@@ -2083,6 +2119,7 @@
       if (timerId) { clearInterval(timerId); timerId = null; }
       if (ghostAnimId) { clearInterval(ghostAnimId); ghostAnimId = null; }
       if (kbPeekTimer) { clearTimeout(kbPeekTimer); kbPeekTimer = null; }
+      if (errFlashTimer) { clearTimeout(errFlashTimer); errFlashTimer = null; }
     }
 
     function randomWords(n) {
@@ -2164,7 +2201,8 @@
       document.getElementById('ghost-track-panel').classList.toggle('hidden', pracMode !== 'ghost');
       document.getElementById('live-time-lbl').textContent = limitSec ? 'Quedan' : 'Tiempo';
 
-      renderTypingText();
+      initTypingSpans(targetText);
+      renderTypingText(true);
       updateLiveMetrics();
       renderKeyboardAndHands();
       setTimeout(() => elTypeInput.focus(), 40);
@@ -2186,48 +2224,80 @@
       return { baseKey: key, needShift, needAccent, shiftSide, fid };
     }
 
-    function renderTypingText() {
-      let html = '';
-      const showGhostCursor = pracMode === 'ghost' && ghostTimestamps && !isDone && ghostPosIdx < targetText.length;
-      for (let i = 0; i < targetText.length; i++) {
-        const ch = targetText[i];
-        const safe = ch === ' ' ? '&nbsp;' : ch.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        const isGhostHere = showGhostCursor && i === ghostPosIdx && i !== typed.length;
-        if (i < typed.length) {
-          html += `<span class="${isGhostHere ? 'ch-ok ch-ghost' : 'ch-ok'}">${safe}</span>`;
-        } else if (i === typed.length) {
-          html += `<span class="ch-cur">${safe}</span>`;
-        } else {
-          html += `<span class="${isGhostHere ? 'ch-pend ch-ghost' : 'ch-pend'}">${safe}</span>`;
-        }
-      }
-      elTypingText.innerHTML = html;
-      const pct = targetText.length ? Math.min(100, (typed.length / targetText.length) * 100) : 0;
-      document.getElementById('prac-bar').style.width = pct + '%';
+    function initTypingSpans(text) {
+      elTypingText.textContent = '';
+      typingSpans = [];
+      lastPaintedTyped = -1;
+      lastPaintedGhost = -1;
+      appendTypingSpans(text);
     }
 
-    function renderKeyboardAndHands(errKey = null) {
-      const nextCh = !isDone ? targetText[typed.length] : '';
-      const info = analyzeChar(nextCh);
-      const fmap = state.fingers === 3 ? F3 : F4;
+    function appendTypingSpans(chunk) {
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < chunk.length; i++) {
+        const sp = document.createElement('span');
+        sp.className = 'ch-pend';
+        sp.textContent = chunk[i] === ' ' ? '\u00A0' : chunk[i];
+        typingSpans.push(sp);
+        frag.appendChild(sp);
+      }
+      elTypingText.appendChild(frag);
+    }
 
+    function paintCharSpan(i, showGhost) {
+      if (i < 0 || i >= typingSpans.length) return;
+      const isGhostHere = showGhost && i === ghostPosIdx && i !== typed.length;
+      if (i < typed.length) {
+        typingSpans[i].className = isGhostHere ? 'ch-ok ch-ghost' : 'ch-ok';
+      } else if (i === typed.length) {
+        typingSpans[i].className = 'ch-cur';
+      } else {
+        typingSpans[i].className = isGhostHere ? 'ch-pend ch-ghost' : 'ch-pend';
+      }
+    }
+
+    function renderTypingText(fullReset = false) {
+      const showGhostCursor = pracMode === 'ghost' && ghostTimestamps && !isDone && ghostPosIdx < targetText.length;
+      if (fullReset || lastPaintedTyped === -1) {
+        for (let i = 0; i < typingSpans.length; i++) paintCharSpan(i, showGhostCursor);
+      } else {
+        // Only update the handful of indices that changed
+        const minT = Math.min(lastPaintedTyped, typed.length);
+        const maxT = Math.max(lastPaintedTyped, typed.length);
+        for (let i = minT; i <= maxT; i++) paintCharSpan(i, showGhostCursor);
+        if (lastPaintedGhost !== ghostPosIdx) {
+          paintCharSpan(lastPaintedGhost, showGhostCursor);
+          paintCharSpan(ghostPosIdx, showGhostCursor);
+        }
+      }
+      lastPaintedTyped = typed.length;
+      lastPaintedGhost = showGhostCursor ? ghostPosIdx : -1;
+
+      const curSpan = typingSpans[typed.length];
+      if (curSpan && elTypingText.scrollHeight > elTypingText.clientHeight) {
+        curSpan.scrollIntoView({ block: 'nearest' });
+      }
+      const pct = targetText.length ? Math.min(100, (typed.length / targetText.length) * 100) : 0;
+      elPracBar.style.width = pct + '%';
+    }
+
+    function buildKeyboardDOM() {
+      const fmap = state.fingers === 3 ? F3 : F4;
       const kb = document.getElementById('kb-container');
-      kb.innerHTML = '';
+      kb.textContent = '';
+      kbKeyElements.clear();
+      kbActiveKeys = [];
+      kbErrKey = null;
+
+      const frag = document.createDocumentFragment();
       KB_ROWS.forEach(row => {
         const rDiv = document.createElement('div');
         rDiv.className = 'kb-row';
         row.forEach(item => {
           const fid = fmap[item.k] || 'th';
           const meta = FMETA[fid];
-          const isTarget = info && (
-            item.k === info.baseKey ||
-            (info.needShift && item.k === info.shiftSide) ||
-            (info.needAccent && item.k === '´')
-          );
-          const isErr = errKey && item.k === errKey;
-
           const d = document.createElement('div');
-          d.className = 'key' + (isTarget ? ' target' : '') + (isErr ? ' flash-err' : '');
+          d.className = 'key';
           d.style.flex = `${item.w} 1 0px`;
           d.style.maxWidth = `${item.w * 54}px`;
           const lbl = item.l || (item.k.length === 1 ? item.k.toUpperCase() : item.k);
@@ -2236,29 +2306,68 @@
             ${item.bump ? '<span class="key-bump"></span>' : ''}
             <span class="key-bar" style="background:${meta.color}"></span>
           `;
+          kbKeyElements.set(item.k, d);
           rDiv.appendChild(d);
         });
-        kb.appendChild(rDiv);
+        frag.appendChild(rDiv);
       });
+      kb.appendChild(frag);
+      kbBuiltForFingers = state.fingers;
+    }
+
+    function renderKeyboardAndHands(errKey = null) {
+      if (kbBuiltForFingers !== state.fingers) buildKeyboardDOM();
+
+      const nextCh = !isDone ? targetText[typed.length] : '';
+      const info = analyzeChar(nextCh);
+
+      // Clear previous target & error classes in O(1)
+      for (let i = 0; i < kbActiveKeys.length; i++) {
+        kbActiveKeys[i].classList.remove('target');
+      }
+      kbActiveKeys = [];
+      if (kbErrKey) {
+        kbErrKey.classList.remove('flash-err');
+        kbErrKey = null;
+      }
+
+      if (info) {
+        const targets = [info.baseKey];
+        if (info.needShift && info.shiftSide) targets.push(info.shiftSide);
+        if (info.needAccent) targets.push('´');
+        for (let i = 0; i < targets.length; i++) {
+          const el = kbKeyElements.get(targets[i]);
+          if (el) {
+            el.classList.add('target');
+            kbActiveKeys.push(el);
+          }
+        }
+      }
+      if (errKey) {
+        const errEl = kbKeyElements.get(errKey);
+        if (errEl) {
+          errEl.classList.add('flash-err');
+          kbErrKey = errEl;
+        }
+      }
 
       // Reset hands SVG
-      document.querySelectorAll('.svg-finger').forEach(el => {
-        el.setAttribute('fill', 'var(--surface-2)');
-        el.setAttribute('opacity', '0.6');
-      });
+      for (let i = 0; i < elSvgFingers.length; i++) {
+        elSvgFingers[i].setAttribute('fill', 'var(--surface-2)');
+        elSvgFingers[i].setAttribute('opacity', '0.6');
+      }
 
       if (info) {
         const meta = FMETA[info.fid];
         const keyLabel = nextCh === ' ' ? 'ESPACIO' : nextCh;
-        document.getElementById('hint-key').textContent = keyLabel;
-        const fBadge = document.getElementById('hint-finger');
-        fBadge.textContent = meta.name;
-        fBadge.style.background = meta.color;
+        elHintKey.textContent = keyLabel;
+        elHintFinger.textContent = meta.name;
+        elHintFinger.style.background = meta.color;
 
         let extra = '';
         if (info.needAccent) extra += ' · (pulsa primero la tecla ´ y luego la vocal)';
         if (info.needShift) extra += ' · (mantén pulsado Shift)';
-        document.getElementById('hint-extra').textContent = extra;
+        elHintExtra.textContent = extra;
 
         const activeFingers = [info.fid];
         if (info.needShift && info.shiftSide) activeFingers.push(info.shiftSide === 'ShiftL' ? 'lp' : 'rp');
@@ -2277,16 +2386,16 @@
       const elapsed = startTime ? (Date.now() - startTime) / 1000 : 0;
       if (timeLimit) {
         const rem = Math.max(0, Math.ceil(timeLimit - elapsed));
-        document.getElementById('live-time').textContent = rem + 's';
+        elLiveTime.textContent = rem + 's';
         if (startTime && rem <= 0 && !isDone) { finishPractice(); return; }
       } else {
-        document.getElementById('live-time').textContent = Math.floor(elapsed) + 's';
+        elLiveTime.textContent = Math.floor(elapsed) + 's';
       }
 
       const acc = totalPresses === 0 ? 100 : Math.max(0, Math.round(((totalPresses - errorPresses) / totalPresses) * 100));
-      document.getElementById('live-acc').textContent = acc + '%';
+      elLiveAcc.textContent = acc + '%';
       const wpm = (startTime && elapsed > 0.5) ? Math.round((typed.length / 5) / (elapsed / 60)) : 0;
-      document.getElementById('live-wpm').textContent = wpm;
+      elLiveWpm.textContent = wpm;
     }
 
     function finishPractice() {
@@ -2480,7 +2589,9 @@
           }
           beep(false);
           if (timeLimit && typed.length > targetText.length - 30) {
-            targetText += ' ' + randomWords(25);
+            const extraChunk = ' ' + randomWords(25);
+            targetText += extraChunk;
+            appendTypingSpans(extraChunk);
           }
           if (!timeLimit && typed.length >= targetText.length) {
             finishPractice();
@@ -2503,7 +2614,8 @@
           beep(true);
           const errBase = analyzeChar(ch)?.baseKey;
           renderKeyboardAndHands(errBase);
-          setTimeout(() => { if (!isDone) renderKeyboardAndHands(); }, 180);
+          if (errFlashTimer) clearTimeout(errFlashTimer);
+          errFlashTimer = setTimeout(() => { errFlashTimer = null; if (!isDone) renderKeyboardAndHands(); }, 180);
         }
       }
       updateLiveMetrics();
@@ -2630,11 +2742,11 @@
     });
 
     // Wait for pywebview API if running inside desktop app, otherwise init immediately
-    if (window.pywebview) {
-      loadAppState();
+    if (window.pywebview && window.pywebview.api) {
+      loadAppState(true);
     } else {
-      window.addEventListener('pywebviewready', loadAppState);
-      setTimeout(() => { if (!window.pywebview) loadAppState(); }, 120);
+      window.addEventListener('pywebviewready', () => loadAppState(true));
+      setTimeout(() => { if (!pywebviewLoaded) loadAppState(false); }, 250);
     }
   </script>
 </body>

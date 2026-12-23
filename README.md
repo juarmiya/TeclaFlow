@@ -90,3 +90,11 @@ El ejecutable aparecerá dentro de la carpeta `dist/`.
 ## 📄 Licencia
 
 Este proyecto se distribuye bajo la licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+
+---
+
+## ☕ Apoya el proyecto
+
+**TeclaFlow** es gratuito y de código abierto. Si te resulta útil para aprender o mejorar tu mecanografía, puedes invitarme a un café en Ko-fi:
+
+[![Apóyame en Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/juarmiya)

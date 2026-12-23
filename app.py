@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import threading
 import webview
 
 
@@ -19,42 +20,48 @@ def get_data_file() -> str:
 
 
 class Api:
+    def __init__(self):
+        self._lock = threading.Lock()
+
     def load_progress(self):
-        path = get_data_file()
-        if not os.path.exists(path):
-            return None
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            return None
+        with self._lock:
+            path = get_data_file()
+            if not os.path.exists(path):
+                return None
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                return None
 
     def save_progress(self, data):
-        path = get_data_file()
-        tmp_path = path + ".tmp"
-        try:
-            with open(tmp_path, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
-            os.replace(tmp_path, path)
-            return True
-        except Exception:
-            return False
+        with self._lock:
+            path = get_data_file()
+            tmp_path = path + ".tmp"
+            try:
+                with open(tmp_path, "w", encoding="utf-8") as f:
+                    json.dump(data, f, ensure_ascii=False, indent=2)
+                os.replace(tmp_path, path)
+                return True
+            except Exception:
+                return False
 
     def reset_progress(self):
-        path = get_data_file()
-        try:
-            if os.path.exists(path):
-                os.remove(path)
-            return True
-        except Exception:
-            return False
+        with self._lock:
+            path = get_data_file()
+            try:
+                if os.path.exists(path):
+                    os.remove(path)
+                return True
+            except Exception:
+                return False
 
 
 def main():
     ui_path = get_resource_path(os.path.join("ui", "index.html"))
     api = Api()
     webview.create_window(
-        title="Mecanografía Pro — Aprende sin mirar",
+        title="TeclaFlow — Aprende sin mirar",
         url=ui_path,
         js_api=api,
         width=1120,
