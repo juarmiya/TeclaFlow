@@ -28,15 +28,17 @@ Aplicación de escritorio para **Windows** diseñada para aprender y perfecciona
 
 ## 📸 Capturas de pantalla
 
-> *(Espacio reservado para añadir capturas de pantalla de la aplicación)*
+### Pantalla principal
+![Pantalla principal de TeclaFlow](capturas/inicio.png)
 
-<!--
-Cuando tengas tus capturas, créalas en una carpeta `docs/capturas/` y descomenta estas líneas:
+### Práctica guiada con teclado y manos en tiempo real
+![Práctica guiada en TeclaFlow](capturas/practica.png)
 
-![Pantalla de inicio](docs/capturas/inicio.png)
-![Práctica guiada](docs/capturas/practica.png)
-![Dashboard de progreso](docs/capturas/progreso.png)
--->
+### Dashboard de progreso y Coach Automático
+![Dashboard de progreso y evolución](capturas/progreso.png)
+
+### Mapa de calor, precisión por dedo y detector de confusiones
+![Mapa de calor del teclado y confusiones](capturas/mapa-calor.png)
 
 ---
 
